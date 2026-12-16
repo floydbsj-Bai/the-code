@@ -73,7 +73,13 @@ jobs:
         run: node scripts/check-spacing-ladder.mjs ui-src/styles/modules/v3-additions.css
 
       - name: Run full compliance gate, license audit & 36 core test suites
-        run: npm run verify:oss
+        shell: bash
+        run: |
+          if [ -f STATE.md ]; then
+            npm run verify:oss
+          else
+            npm run verify:oss:export
+          fi
 
       - name: Verify production dependency license policy (no AGPL/GPL)
         run: node --input-type=module -e "import { checkProductionLicenses } from './scripts/check-gate.mjs'; const r = await checkProductionLicenses(); console.log(JSON.stringify(r)); if (!r.ok) process.exit(1);"
@@ -112,7 +118,13 @@ jobs:
         run: npm run build:ui
 
       - name: Run full compliance gate & core tests on macOS
-        run: npm run verify:oss
+        shell: bash
+        run: |
+          if [ -f STATE.md ]; then
+            npm run verify:oss
+          else
+            npm run verify:oss:export
+          fi
 
       - name: Verify clean OSS export on macOS
         shell: bash
