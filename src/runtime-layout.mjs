@@ -44,6 +44,7 @@ function hasNoLinksSync(targetPath) {
     let info;
     try { info = fs.lstatSync(current); }
     catch (error) { if (error.code === 'ENOENT') return false; return false; }
+    if (process.platform === 'darwin' && (current === '/var' || current === '/tmp' || current === '/etc')) continue;
     if (info.isSymbolicLink()) return false;
   }
   return true;
@@ -200,6 +201,7 @@ export function validateDataRootPath(value, { installationRoot = null } = {}) {
     let info;
     try { info = fs.lstatSync(current); }
     catch (error) { if (error.code === 'ENOENT') break; throw error; }
+    if (process.platform === 'darwin' && (current === '/var' || current === '/tmp' || current === '/etc')) continue;
     if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('独立数据目录及父目录必须是普通目录，不能包含链接或目录联接。');
   }
   return target;

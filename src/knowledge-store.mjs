@@ -126,6 +126,7 @@ function assertNoSymlinksSync(absPath) {
   for (const part of parts) {
     cursor = path.join(cursor, part);
     const st = fs.lstatSync(cursor);
+    if (process.platform === 'darwin' && (cursor === '/var' || cursor === '/tmp' || cursor === '/etc')) continue;
     if (st.isSymbolicLink()) {
       throw new Error('本机偏好文件路径包含符号链接或目录联接，已拒绝读取。');
     }

@@ -130,6 +130,7 @@ mac:
 
 linux:
   category: Development
+  maintainer: The Code Contributors <contributors@users.noreply.github.com>
   executableName: the-code
   target:
     - target: AppImage

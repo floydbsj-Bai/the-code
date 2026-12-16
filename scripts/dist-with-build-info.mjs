@@ -84,6 +84,8 @@ function resolveBuilderInvocation(target, extraArgs) {
     ...TARGET_ARGS[target],
     '--config',
     'electron-builder.yml',
+    '--publish',
+    'never',
     ...extraArgs,
   ];
   if (existsSync(localBin)) {

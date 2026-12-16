@@ -322,6 +322,9 @@ export async function assertNoLinks(target) {
     let info;
     try { info = await fs.lstat(current); }
     catch (error) { if (error.code === 'ENOENT') return; throw error; }
+    // On macOS, Apple's own root symlinks (/var -> private/var, /tmp -> private/tmp, /etc -> private/etc)
+    // are standard OS filesystem mounts; every symlink inside or below them is still rejected.
+    if (process.platform === 'darwin' && (current === '/var' || current === '/tmp' || current === '/etc')) continue;
     if (info.isSymbolicLink()) throw new Error('独立运行路径及其父目录不能包含链接或目录联接。');
   }
 }
