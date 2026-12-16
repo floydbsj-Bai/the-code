@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "name": "isarray",
+      "version": "1.0.0",
+      "notice": "isarray-1.0.0-LICENSE.txt",
+      "source": "node_modules/archiver-utils/node_modules/isarray/README.md#license",
+      "license": "MIT",
+      "sha256": "66aa9feab8bb39aceebd69f2a357015d57ceab486d3c7a19ff8d3d4110a6d101"
+    },
+    {
+      "name": "hash.js",
+      "version": "1.1.7",
+      "notice": "hash.js-1.1.7-LICENSE.txt",
+      "source": "node_modules/hash.js/README.md#license",
+      "license": "MIT",
+      "sha256": "f6ea0899d4a65578f4be7e01b61fa2ffb08268ca06571f4f53d8a82025179982"
+    },
+    {
+      "name": "boolbase",
+      "version": "1.0.0",
+      "notice": "boolbase-1.0.0-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/fb55/boolbase/be0bcd8a4e917a0a5895e95b523fbbed05a64871/LICENSE",
+      "license": "ISC",
+      "sha256": "cdf4d87ae0a6c160227263bf4e39a0a10e30e89ae7256e0f7ac7bde0836552c6"
+    },
+    {
+      "name": "saxes",
+      "version": "5.0.1",
+      "notice": "saxes-5.0.1-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/lddubeau/saxes/6ef6a275b20f19cb67808daf0d8f64e06aaf5b0e/LICENSE",
+      "license": "ISC",
+      "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+    }
+  ],
+  "additionalNotices": [
+    {
+      "package": "hash.js",
+      "version": "1.1.7",
+      "notice": "hash.js-1.1.7-Closure-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/google/closure-library/8598d87242af59aac233270742c8984e2b2bdbe0/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "package": "hash.js",
+      "version": "1.1.7",
+      "notice": "hash.js-1.1.7-Closure-NOTICE.txt",
+      "source": "https://raw.githubusercontent.com/google/closure-library/8598d87242af59aac233270742c8984e2b2bdbe0/closure/goog/crypt/crypt.js#L1-L13",
+      "sha256": "6ff9cce6a6f49eff1bc3b8da6169f10e93d33829453667ea36ffc65c74a220c3"
+    }
+  ]
+}

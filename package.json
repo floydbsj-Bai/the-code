@@ -1,0 +1,80 @@
+{
+  "name": "the-code",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "description": "The Code — Local-first multi-engine AI workstation",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "theCodeBuild": {
+    "channel": "release",
+    "tag": "oss"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "check:gate": "node scripts/check-gate.mjs",
+    "check:ui-style": "node scripts/check-spacing-ladder.mjs --changed",
+    "vendor:markdown": "node scripts/vendor-markdown.mjs",
+    "preview": "node src/http-preview.mjs",
+    "v3:daemon": "node src/v3/daemon-entry.mjs",
+    "v3:try": "node scripts/v3-try.mjs",
+    "desktop": "electron .",
+    "build:ui": "vite build",
+    "build:engine": "node scripts/build-engine.mjs",
+    "check:engine": "node scripts/check-engine.mjs",
+    "build:portable": "node scripts/build-portable.mjs",
+    "build:lite": "node scripts/build-portable.mjs --profile=lite",
+    "build:bundled": "node scripts/build-portable.mjs --profile=bundled",
+    "dist:win": "node scripts/dist-with-build-info.mjs --target=win",
+    "dist:mac": "node scripts/dist-with-build-info.mjs --target=mac",
+    "dist:linux": "node scripts/dist-with-build-info.mjs --target=linux",
+    "verify:portable": "node scripts/verify-portable.mjs",
+    "verify:oss": "node scripts/check-gate.mjs",
+    "list:builds": "node scripts/list-builds.mjs",
+    "snapshot": "node scripts/runtime-snapshot.mjs",
+    "smoke:engine": "node scripts/smoke-engine.mjs",
+    "vendor:terminal": "node scripts/vendor-terminal.mjs",
+    "prepare:tools": "node scripts/prepare-native-tools.mjs",
+    "prepare:browser": "node scripts/prepare-browser.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "verify:oss:export": "node scripts/check-gate.mjs --oss-export"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@preact/signals": "2.11.4",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "electron": "44.8.0",
+    "markdown-it": "14.3.3",
+    "preact": "11.3.0",
+    "vite": "8.4.2"
+  },
+  "dependencies": {
+    "@lydell/node-pty": "1.2.0-beta.15",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@mozilla/readability": "0.6.0",
+    "docx": "9.13.0",
+    "exceljs": "4.4.0",
+    "ipaddr.js": "2.5.0",
+    "linkedom": "0.18.12",
+    "mammoth": "1.13.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.4.299",
+    "yaml": "2.9.1"
+  },
+  "optionalDependencies": {
+    "@playwright/mcp": "0.0.83"
+  },
+  "overrides": {
+    "mammoth": {
+      "argparse": "2.0.1"
+    },
+    "exceljs": {
+      "uuid": "11.1.1",
+      "unzipper": "0.12.3"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+/* The Code — Modular Styles: Knowledge Base, Auto-Memory, Extensions Highlights & Bot Page */
+
+.knowledge-input { min-height: 90px; resize: vertical; line-height: 1.9; }
+#knowledge-workspace { margin-bottom: 8px; }
+.memory-list { margin: 24px 0; }
+.memory-card { padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.memory-card .field-note { margin: 0; font-size: var(--fs-small); }
+.memory-content { margin: 12px 0; font-size: var(--fs-body); line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.memory-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.memory-editor { padding-top: 8px; border-top: 1px solid var(--line); }
+.memory-enable { display: flex; align-items: center; padding-top: 24px; }
+.memory-enable label { display: flex; align-items: center; gap: 8px; margin: 0; }
+#auto-memory-panel > label { display: flex; align-items: center; gap: 8px; }
+#knowledge-dirty { display: block; color: var(--accent); }
+
+.ext-card.ext-card-highlight { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* ===== W2-D 规则与记忆：隐私提示一次、标签页、字段计数、未保存提示、记忆卡片与自动记忆 ===== */
+#knowledge-page { padding-bottom: 0; }
+.knowledge-content { padding-bottom: var(--sp-12); }
+.knowledge-privacy { margin-bottom: var(--sp-6); }
+.knowledge-privacy .notice-body p { margin: 0; }
+.knowledge-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-6); border-bottom: 1px solid var(--line); }
+.knowledge-toolbar .knowledge-tabs { margin: 0 0 -1px; border: 0; }
+.knowledge-toolbar #reload-knowledge { margin-bottom: var(--sp-1); }
+.knowledge-field + .knowledge-field { margin-top: var(--sp-6); }
+.knowledge-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.knowledge-field-head label { margin: 0; }
+.knowledge-field > .field-note { margin: var(--sp-1) 0 var(--sp-2); }
+.knowledge-field-head .field-counter { margin: 0; font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dirty-note { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); color: var(--warning); }
+.dirty-note:not(:empty)::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+.knowledge-save-row { position: sticky; bottom: 0; z-index: var(--z-sticky); margin-top: var(--sp-6); padding: var(--sp-3) 0; border-top: 1px solid var(--line); background: var(--canvas); }
+.knowledge-group + .knowledge-group { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--line); }
+.knowledge-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+.knowledge-group-head h2 { margin: 0; font-size: var(--fs-section); font-weight: var(--fw-medium); }
+.knowledge-group-head .field-note { margin: 0; }
+.knowledge-panel .memory-list { margin: 0 0 var(--sp-4); }
+.knowledge-panel .memory-list:empty { display: none; }
+.memory-empty { margin: 0; padding: var(--sp-5) var(--sp-4); border: 1px dashed var(--line-strong); border-radius: var(--r-card); color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-body); text-align: center; }
+.knowledge-panel .memory-card { padding: var(--sp-4); margin-bottom: var(--sp-2); }
+.knowledge-panel .memory-content { margin: var(--sp-2) 0 var(--sp-3); line-height: var(--lh-body); }
+.memory-editor { margin-top: var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.memory-editor .knowledge-field-head { margin-bottom: var(--sp-2); }
+.memory-editor #memory-source { margin: var(--sp-2) 0 0; }
+.memory-editor-options { display: flex; align-items: flex-end; gap: var(--sp-3) var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-2); }
+.memory-scope-field { flex: 1 1 240px; min-width: 0; }
+.memory-editor .memory-enable { gap: var(--sp-3); min-height: var(--h-control-lg); margin: 0; padding: 0; }
+.memory-editor .memory-enable label, .auto-memory-switch label { margin: 0; }
+.memory-editor .form-actions { margin-top: var(--sp-4); }
+.auto-memory-switch { margin: 0; }
+#auto-memory-status { margin-top: var(--sp-2); }
+#auto-memory-panel .settings-more { margin: var(--sp-1) 0 var(--sp-4); }
+#auto-memory-panel .settings-more .field-note { margin-top: var(--sp-1); }
+.auto-memory-batches-title { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.auto-memory-batch { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--h-control-lg); padding: var(--sp-1) 0; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.auto-memory-batch:first-child { border-top: 0; }
+.auto-memory-batches > .field-note { margin: 0; }
+#knowledge-page .footer-note:has(#knowledge-dirty:empty) { display: none; }
+
+
+@media (max-width: 640px) {
+  .memory-enable { padding-top: 20px; }
+  .memory-card { padding: 16px; }
+  .memory-content { font-size: var(--fs-body); }
+}
+
+.memory-editor-disclosure { margin-top: var(--sp-3); }
+
+
+/* 规则与记忆内嵌设置壳层 */
+.settings-v27 .settings-textarea {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  box-shadow: none;
+}
+.settings-v27 .settings-textarea:hover:not(:disabled),
+.settings-v27 .settings-textarea:focus,
+.settings-v27 .settings-textarea:focus-visible {
+  border-color: var(--line-strong);
+  outline: none;
+  box-shadow: none;
+}
+.s-memories-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.s-memory-card-wrap {
+  padding: 0;
+}
+.settings-v27 .memory-list {
+  margin: 0;
+}
+.settings-v27 .memory-card {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.settings-v27 .memory-card + .memory-card {
+  border-top: 1px solid var(--line);
+}
+.s-auto-memory-list {
+  border-top: 1px solid var(--line);
+}
+.s-memory-disclosure {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+}
+.s-memory-disclosure > summary {
+  font-size: 13px;
+  font-weight: var(--fw-medium);
+  color: var(--muted);
+}
+.s-memory-disclosure > summary:hover {
+  color: var(--text);
+}
+.s-memory-disclosure .memory-editor {
+  margin-top: 12px;
+}
+
+
+/* 自主助手 Bot 规划中占位页 */
+.bot-placeholder-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bot-placeholder-inner {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.bot-placeholder-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.bot-placeholder-tile svg {
+  width: 24px;
+  height: 24px;
+}
+.bot-placeholder-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--text);
+}
+.bot-placeholder-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.bot-placeholder-btn {
+  margin-top: 8px;
+  padding: 6px 16px;
+  min-height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.bot-placeholder-btn:hover {
+  background: var(--soft);
+  border-color: var(--line-strong);
+}
+

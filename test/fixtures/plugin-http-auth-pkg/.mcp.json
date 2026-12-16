@@ -1,0 +1,1 @@
+{"mcpServers":{"secure":{"type":"http","url":"https://example.invalid/mcp","headers":{"Authorization":"Bearer ${EXAMPLE_API_TOKEN}"}}}}

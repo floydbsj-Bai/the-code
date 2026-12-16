@@ -1,0 +1,13 @@
+﻿node_modules/
+output/
+test-results/
+tools/*
+!tools/local-bridge-mcp.mjs
+!tools/manifest.json
+.runtime/
+.wip/
+/build-info.json
+*.log
+__pycache__/
+
+tmp/

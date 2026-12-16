@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F6F9"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(15,23,42,0.08)"/>
+      <stop offset="100%" stop-color="rgba(15,23,42,0.16)"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="3.5" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <path d="M 64 12 C 97.5 12, 116 12, 116 64 C 116 116, 97.5 116, 64 116 C 30.5 116, 12 116, 12 64 C 12 12, 30.5 12, 64 12 Z" fill="url(#bg)" filter="url(#sh)"/>
+  <path d="M 64 12 C 97.5 12, 116 12, 116 64 C 116 116, 97.5 116, 64 116 C 30.5 116, 12 116, 12 64 C 12 12, 30.5 12, 64 12 Z" fill="none" stroke="url(#rim)" stroke-width="1.35"/>
+  <rect x="37" y="42.5" width="58" height="7.5" rx="3.75" fill="#181B20"/>
+  <rect x="37" y="60.25" width="42" height="7.5" rx="3.75" fill="#181B20" opacity="0.72"/>
+  <rect x="37" y="78" width="27" height="7.5" rx="3.75" fill="#0B7E86"/>
+</svg>

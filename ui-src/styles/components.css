@@ -1,0 +1,12 @@
+/* The Code — Modular CSS Manifest (split from monolithic components.css in V3.0 M2)
+ * Primary entry point ui-src/styles/index.css imports modules/*.css directly in cascade order.
+ * Kept as a clean @import manifest for backward compatibility with zero duplicated rules.
+ */
+@import './modules/dialogs.css';
+@import './modules/sidebar.css';
+@import './modules/chat.css';
+@import './modules/composer.css';
+@import './modules/right-pane.css';
+@import './modules/settings.css';
+@import './modules/extensions.css';
+@import './modules/v3-additions.css';

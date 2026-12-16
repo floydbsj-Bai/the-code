@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a reproducible bug or regression in The Code
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. Please do **not** include API keys, private tokens, or personal credentials.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise summary of the bug and what you expected to happen instead.
+      placeholder: Describe the actual vs. expected behavior...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps to reproduce the issue.
+      placeholder: |
+        1. Launch The Code (`lite` / `bundled` / dev)
+        2. Open ...
+        3. Click / run ...
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - macOS (Apple Silicon / arm64)
+        - macOS (Intel / x64)
+        - Linux (x64)
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Package Profile
+      options:
+        - lite (on-demand components)
+        - bundled (offline engine)
+        - Source checkout (npm run desktop)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version & Build ID
+      description: Found in Settings → About.
+      placeholder: e.g. 0.2.0 / claude-c1.20261215-1200
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Screenshots
+      description: Redact any personal paths or secrets before pasting.
+      render: text

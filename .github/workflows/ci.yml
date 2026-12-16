@@ -1,0 +1,244 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v3-foundation]
+    tags: ['v*']
+  pull_request:
+    branches: [main, v3-foundation]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Target platform for manual unsigned packaging (all | win | mac | linux)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - win
+          - mac
+          - linux
+      run_packaging:
+        description: 'Run real unsigned cross-platform packaging jobs (guarded for free-tier quota)'
+        required: false
+        default: true
+        type: boolean
+      upload_installers:
+        description: 'Upload full installer binaries as 1-day artifacts (off by default to protect private 500 MB storage cap)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Policy A free-tier guard (Note: GITHUB_TOKEN lacks account billing scope, so hard quota enforcement relies
+  # on concurrency cancellation, strict job timeouts, Win+Linux-only PR/push matrix, manual/tag-gated macOS &
+  # packaging, and 1-day retention):
+  # - Routine push/PR covers Windows + Linux (NOT macOS) for build, gate, license audit, and OSS export.
+  # - macOS gate (10x private runner minute multiplier) & heavy 3-platform unsigned packaging run only on
+  #   manual `workflow_dispatch` or version tags `v*`, with 1-day artifact retention to stay $0.
+  gate-and-tests:
+    name: Win+Linux Gate & OSS Export (${{ matrix.os }})
+    timeout-minutes: 15
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies (skip Playwright browser binary download)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build Preact UI bundle
+        run: npm run build:ui
+
+      - name: Verify CSS token & spacing ladder rules
+        run: node scripts/check-spacing-ladder.mjs ui-src/styles/modules/v3-additions.css
+
+      - name: Run full compliance gate, license audit & 36 core test suites
+        run: npm run verify:oss
+
+      - name: Verify production dependency license policy (no AGPL/GPL)
+        run: node --input-type=module -e "import { checkProductionLicenses } from './scripts/check-gate.mjs'; const r = await checkProductionLicenses(); console.log(JSON.stringify(r)); if (!r.ok) process.exit(1);"
+
+      - name: Dry-run clean OSS export and verify zero-exemption --oss-export gate
+        shell: bash
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/the-code-oss-export"
+          node scripts/export-oss-repo.mjs --out "${OUT_DIR}" --clean
+          cd "${OUT_DIR}"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          npm run build:ui
+          npm run verify:oss:export
+
+  macos-gate:
+    name: macOS Full Gate & OSS Export (manual / tag)
+    timeout-minutes: 20
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies (skip Playwright browser binary download)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build Preact UI bundle
+        run: npm run build:ui
+
+      - name: Run full compliance gate & core tests on macOS
+        run: npm run verify:oss
+
+      - name: Verify clean OSS export on macOS
+        shell: bash
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/the-code-oss-export-mac"
+          node scripts/export-oss-repo.mjs --out "${OUT_DIR}" --clean
+          cd "${OUT_DIR}"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          npm run build:ui
+          npm run verify:oss:export
+
+  unsigned-cross-platform-package:
+    name: Unsigned Installer Package (${{ matrix.label }})
+    timeout-minutes: 25
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_packaging == true)
+    needs: [gate-and-tests]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: win
+            label: Windows x64 (NSIS + Portable)
+            os: windows-latest
+            dist_cmd: npm run dist:win
+          - key: mac
+            label: macOS arm64/x64 (DMG + ZIP)
+            os: macos-latest
+            dist_cmd: npm run dist:mac
+          - key: linux
+            label: Linux x64 (AppImage + DEB)
+            os: ubuntu-latest
+            dist_cmd: npm run dist:linux
+    steps:
+      - name: Check platform filter
+        id: filter
+        shell: bash
+        run: |
+          TARGET="${{ inputs.platform || 'all' }}"
+          if [ "${TARGET}" = "all" ] || [ "${TARGET}" = "${{ matrix.key }}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies (skip Playwright browser binary download)
+        if: steps.filter.outputs.run == 'true'
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build Preact UI bundle
+        if: steps.filter.outputs.run == 'true'
+        run: npm run build:ui
+
+      - name: Validate electron-builder.yml & build-info injection
+        if: steps.filter.outputs.run == 'true'
+        run: node --test test/w5-ci-and-build-info.test.mjs
+
+      - name: Build unsigned installer with embedded build-info.json
+        if: steps.filter.outputs.run == 'true'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: ${{ matrix.dist_cmd }}
+
+      - name: Verify clean working tree after build-info cleanup
+        if: steps.filter.outputs.run == 'true'
+        shell: bash
+        run: |
+          if [ -f build-info.json ]; then
+            echo "ERROR: build-info.json was not cleaned up after packaging!"
+            exit 1
+          fi
+
+      - name: Compute SHA256SUMS for built artifacts
+        if: steps.filter.outputs.run == 'true'
+        shell: bash
+        run: |
+          node --input-type=module -e "
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          const dir = path.resolve('output/dist');
+          const entries = (await fs.readdir(dir, { withFileTypes: true })).filter(e => e.isFile() && /\.(?:exe|dmg|zip|AppImage|deb)$/i.test(e.name)).sort((a,b) => a.name.localeCompare(b.name));
+          if (!entries.length) throw new Error('No installer artifacts produced in output/dist');
+          const lines = [];
+          for (const entry of entries) {
+            const full = path.join(dir, entry.name);
+            const buf = await fs.readFile(full);
+            const sha = createHash('sha256').update(buf).digest('hex');
+            lines.push(sha + '  ' + entry.name + '  (' + (buf.length / (1024*1024)).toFixed(2) + ' MB)');
+          }
+          await fs.writeFile(path.join(dir, 'SHA256SUMS-${{ matrix.key }}.txt'), lines.join('\n') + '\n', 'utf8');
+          console.log(lines.join('\n'));
+          "
+
+      - name: Upload SHA256SUMS manifest (1-day retention)
+        if: steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sha256sums-${{ matrix.key }}
+          path: output/dist/SHA256SUMS-${{ matrix.key }}.txt
+          retention-days: 1
+
+      - name: Upload unsigned installer binaries (optional, 1-day retention)
+        if: steps.filter.outputs.run == 'true' && (startsWith(github.ref, 'refs/tags/v') || inputs.upload_installers == true)
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.key }}
+          path: |
+            output/dist/*.exe
+            output/dist/*.dmg
+            output/dist/*.zip
+            output/dist/*.AppImage
+            output/dist/*.deb
+          retention-days: 1

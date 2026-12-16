@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "platform": "win32-x64",
+  "tools": [
+    {
+      "id": "ripgrep",
+      "version": "15.2.0",
+      "path": "bin/rg.exe",
+      "sha256": "14231169855ec5205cf5a1b6f1db358ff4aed4247c86b69ce8aae647c77f6680",
+      "size": 4218880,
+      "versionOutput": "ripgrep 15.2.0 (rev e89fff89ac)\n\nfeatures:+pcre2\nsimd(compile):+SSE2,-SSSE3,-AVX2\nsimd(runtime):+SSE2,+SSSE3,+AVX2\n\nPCRE2 10.45 is available (JIT is available)",
+      "source": "https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-x86_64-pc-windows-msvc.zip",
+      "archive": "ripgrep-15.2.0-x86_64-pc-windows-msvc.zip",
+      "archiveSha256": "71b2fef860abe467217a538ff31de02f5258807c0129f771846f87bd029aafc5"
+    },
+    {
+      "id": "node",
+      "version": "24.16.0",
+      "path": "bin/node.exe",
+      "sha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+      "size": 92279112,
+      "versionOutput": "v24.16.0",
+      "source": "https://nodejs.org/dist/v24.16.0/node-v24.16.0-win-x64.zip",
+      "archive": "node-v24.16.0-win-x64.zip",
+      "archiveSha256": "edaca9bd58ec8e92037dac4e877d52f6b8f430b81c18b57e264b4e2fb111cd56"
+    }
+  ]
+}

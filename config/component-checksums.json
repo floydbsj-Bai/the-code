@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "algorithm": "sha256",
+  "components": {
+    "codex-engine": {
+      "win32-x64": {
+        "packageKind": "archive-tar-zst",
+        "version": "0.177.4",
+        "archive": "codex-app-server-package-x86_64-pc-windows-msvc.tar.zst",
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-app-server-package-x86_64-pc-windows-msvc.tar.zst",
+        "sha256": "3056f866b6d86f9f7a3c77fe7582e3f4bf2f73caefb2dc084702a635a9fd2d42",
+        "executable": "bin/codex-app-server.exe",
+        "executableSha256": "6c88273cd1b6723c160045c2a66a4caa007f079707c33b1c55fd4e580da78865",
+        "requiredFiles": [
+          "codex-package.json",
+          "bin/codex-app-server.exe",
+          "bin/codex-code-mode-host.exe",
+          "bin/codex-exec-server.exe",
+          "codex-path/rg.exe",
+          "codex-resources/codex-command-runner.exe",
+          "codex-resources/codex-windows-sandbox-setup.exe"
+        ]
+      },
+      "darwin-arm64": {
+        "packageKind": "archive-tar-gz",
+        "version": "0.177.4",
+        "archive": "codex-aarch64-apple-darwin-0.177.4.tar.gz",
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-aarch64-apple-darwin.tar.gz",
+        "sha256": null,
+        "executable": "bin/codex-app-server",
+        "executableSha256": null
+      },
+      "darwin-x64": {
+        "packageKind": "archive-tar-gz",
+        "version": "0.177.4",
+        "archive": "codex-x86_64-apple-darwin-0.177.4.tar.gz",
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-x86_64-apple-darwin.tar.gz",
+        "sha256": null,
+        "executable": "bin/codex-app-server",
+        "executableSha256": null
+      },
+      "linux-x64": {
+        "packageKind": "archive-tar-gz",
+        "version": "0.177.4",
+        "archive": "codex-x86_64-unknown-linux-musl-0.177.4.tar.gz",
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": null,
+        "executable": "bin/codex-app-server",
+        "executableSha256": null
+      }
+    },
+    "playwright-chromium": {
+      "win32-x64": {
+        "packageKind": "archive-zip",
+        "revision": "1247",
+        "archive": "chromium-win64-1247.zip",
+        "url": "https://cdn.playwright.dev/dbazure/chromium/builds/1247/chromium-win64.zip",
+        "sha256": null,
+        "executable": "chromium-1247/chrome-win64/chrome.exe",
+        "executableSha256": "74222067d9e6a3ab417a6b1ba00688baded1c7807bb6ef8d1fdf8b6e74d725b8"
+      },
+      "darwin-arm64": {
+        "packageKind": "archive-zip",
+        "revision": "1247",
+        "archive": "chromium-mac-arm64-1247.zip",
+        "url": "https://cdn.playwright.dev/dbazure/chromium/builds/1247/chromium-mac-arm64.zip",
+        "sha256": null,
+        "executable": "chromium-1247/chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium",
+        "executableSha256": null
+      },
+      "darwin-x64": {
+        "packageKind": "archive-zip",
+        "revision": "1247",
+        "archive": "chromium-mac-1247.zip",
+        "url": "https://cdn.playwright.dev/dbazure/chromium/builds/1247/chromium-mac.zip",
+        "sha256": null,
+        "executable": "chromium-1247/chrome-mac/Chromium.app/Contents/MacOS/Chromium",
+        "executableSha256": null
+      },
+      "linux-x64": {
+        "packageKind": "archive-zip",
+        "revision": "1247",
+        "archive": "chromium-linux-1247.zip",
+        "url": "https://cdn.playwright.dev/dbazure/chromium/builds/1247/chromium-linux.zip",
+        "sha256": null,
+        "executable": "chromium-1247/chrome-linux/chrome",
+        "executableSha256": null
+      }
+    }
+  }
+}

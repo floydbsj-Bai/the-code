@@ -1,0 +1,141 @@
+# The Code — Cross-platform unsigned distribution configuration (Windows / macOS / Linux)
+# Zero paid code-signing certificates required; heavy optional components (Codex engine,
+# Playwright Chromium) are excluded from the installer and downloaded on demand with SHA-256 verification.
+
+appId: com.thecode.desktop
+productName: The Code
+copyright: Copyright © 2026 The Code Contributors
+
+asar: true
+asarUnpack:
+  - "node_modules/@lydell/node-pty*/prebuilds/**"
+  - "desktop/icons/**"
+  - "bundled-skills/**"
+  - "config/component-checksums.json"
+  - "tools/local-bridge-mcp.mjs"
+  - "tools/bin/rg*"
+  - "**/*.node"
+  - "**/*.dll"
+  - "**/*.dylib"
+  - "**/*.so"
+
+electronLanguages:
+  - en-US
+  - zh-CN
+
+compression: maximum
+removePackageScripts: true
+npmRebuild: false
+buildDependenciesFromSource: false
+
+directories:
+  output: output/dist
+  buildResources: desktop/icons
+
+# Explicit file allowlist + exclusions prevent duplicate payload copies (e.g. ElectronNET#979)
+# and strip heavy optional runtimes, sourcemaps, TS declarations, PDB symbols, and test files.
+files:
+  - "package.json"
+  - "build-info.json"
+  - "LICENSE"
+  - "THIRD_PARTY_NOTICES.md"
+  - "desktop/**"
+  - "src/**"
+  - "ui/**"
+  - "bundled-skills/**"
+  - "config/component-checksums.json"
+  - "remote-gateway/**"
+  - "tools/local-bridge-mcp.mjs"
+  - "tools/manifest.json"
+  - "tools/bin/rg*"
+  - "scripts/runtime-snapshot.mjs"
+  - "licenses/third-party/**"
+  - "licenses/native-tools/ripgrep/**"
+  - "licenses/native-tools/SOURCES.md"
+  - "node_modules/**"
+  - "!ui-src/**"
+  - "!ui/DESIGN.md"
+  - "!src/acceptance-cleanup.mjs"
+  - "!scripts/acceptance-cleanup.mjs"
+  - "!src/*.b64"
+  - "!src/*.pub"
+  - "!test/**"
+  - "!tests/**"
+  - "!output/**"
+  - "!.runtime/**"
+  - "!.github/**"
+  - "!engine/**"
+  - "!tools/playwright/**"
+  - "!tools/bin/node*"
+  - "!licenses/browser/**"
+  - "!licenses/native-tools/node/**"
+  - "!node_modules/@napi-rs/canvas/**"
+  - "!node_modules/@napi-rs/canvas-*/**"
+  - "!node_modules/@playwright/**"
+  - "!node_modules/playwright/**"
+  - "!node_modules/playwright-core/**"
+  - "!**/*.map"
+  - "!**/*.d.ts"
+  - "!**/*.d.mts"
+  - "!**/*.d.cts"
+  - "!**/*.ts"
+  - "!**/*.pdb"
+  - "!**/*.obj"
+  - "!**/*.lib"
+  - "!**/*.exp"
+  - "!**/*.test.*"
+  - "!**/*.spec.*"
+
+win:
+  executableName: TheCode
+  icon: desktop/icons/independent-agent.ico
+  signAndEditExecutable: false
+  forceCodeSigning: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  unicode: true
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  artifactName: "TheCode-${version}-win-${arch}-setup.${ext}"
+
+portable:
+  artifactName: "TheCode-${version}-win-${arch}-portable.${ext}"
+
+mac:
+  category: public.app-category.developer-tools
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  artifactName: "TheCode-${version}-mac-${arch}.${ext}"
+
+linux:
+  category: Development
+  executableName: the-code
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  artifactName: "TheCode-${version}-linux-${arch}.${ext}"

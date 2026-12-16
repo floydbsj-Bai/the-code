@@ -1,0 +1,13 @@
+/* Conversation search stays outside the message DOM; CSS highlights do not
+   replace rendered text or consume layout space. */
+.conversation-find{flex:none;min-width:0;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line);background:var(--surface);color:var(--text)}
+.conversation-find-row{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.conversation-find-input{flex:1;min-width:0;min-height:var(--h-control);padding:var(--sp-1) var(--sp-2);font-size:var(--fs-body)}
+.conversation-find-count{flex:none;min-width:64px;text-align:right;white-space:nowrap;font-size:var(--fs-small);color:var(--muted);font-variant-numeric:tabular-nums}
+.conversation-find-controls{display:flex;align-items:center;flex:none;gap:var(--sp-1)}
+.conversation-find-controls .icon-button{font-size:var(--fs-section);color:var(--text)}
+.conversation-find-up{transform:rotate(180deg)}
+.conversation-find-note{margin:var(--sp-1) 0 0;font-size:var(--fs-small);line-height:var(--lh-ui);color:var(--muted);overflow-wrap:anywhere}
+::highlight(conversation-find-all){background-color:var(--warning-bg);color:var(--text);text-decoration:underline;text-decoration-color:var(--warning)}
+::highlight(conversation-find-current){background-color:var(--accent);color:var(--on-accent);text-decoration:underline}
+@media(max-width:600px){.conversation-find{padding:var(--sp-2)}.conversation-find-row{flex-wrap:wrap}.conversation-find-input{flex-basis:100%}.conversation-find-count{margin-left:auto}}

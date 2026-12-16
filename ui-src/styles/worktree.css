@@ -1,0 +1,202 @@
+.writer-mode .s-seg-btn { min-width: 70px; }
+.writer-count { font-size: var(--fs-body); font-weight: var(--fw-medium); padding-right: 4px; }
+.s-row:has(.writer-stepper, .writer-count) { padding-left: 40px; }
+.s-row:has(.writer-mode) + .s-row { padding-block: 12px; }
+.writer-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--s-seg-bg);
+  font-variant-numeric: tabular-nums;
+}
+.writer-stepper button { width: 36px; min-height: 28px; color: var(--text); background: transparent; border-radius: 7px; }
+.writer-stepper button:hover:not(:disabled) { background: var(--s-seg-active); }
+.writer-stepper input {
+  appearance: textfield;
+  width: 54px;
+  min-height: 28px;
+  padding: 2px;
+  text-align: center;
+  border: 0;
+  border-radius: 7px;
+  background: var(--s-seg-active);
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+.writer-stepper input::-webkit-inner-spin-button { appearance: none; }
+.writer-error { color: var(--danger); }
+
+/* The existing review tab owns the space. Keep its actions reachable on
+   narrow windows and never turn a confirmation into a floating dialog. */
+.wt-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  background: var(--canvas);
+}
+.wt-scroll { flex: 1; min-height: 0; padding: 24px 24px 16px; overflow: auto; }
+.wt-scroll h3 { margin: 0; font-size: var(--fs-section); font-weight: var(--fw-medium); line-height: 1.5; outline: none; }
+.wt-panel p { margin: 8px 0; color: var(--muted); }
+.wt-panel .wt-description { border-bottom: 1px solid var(--line); margin: 8px 0 0; padding-bottom: 16px; }
+.wt-reassurance {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-ui);
+}
+.wt-reassurance-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--brand-teal);
+  flex: none;
+}
+.wt-list { display: grid; gap: 8px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.wt-option, .wt-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+}
+.wt-option { margin-inline: -8px; padding-inline: 16px; border-radius: 11px; cursor: pointer; }
+.wt-option:has(:checked), .wt-option:hover:not(:has(:disabled)) { background: var(--surface); }
+.wt-option:has(:disabled) { cursor: default; opacity: 0.6; }
+.wt-conflict-cards { gap: var(--sp-2); }
+.wt-conflict-card {
+  margin-inline: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--canvas);
+  align-items: flex-start;
+}
+.wt-conflict-card.is-selected {
+  border-color: var(--control);
+  background: var(--surface);
+}
+.wt-conflict-card.is-disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wt-conflict-fallback {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--muted);
+}
+.wt-option kbd {
+  flex: 0 1 auto;
+  max-width: 34%;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+  font: var(--fs-small) var(--code-font);
+}
+.wt-option input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 2px 4px 0 0;
+  padding: 0;
+  cursor: inherit;
+  accent-color: var(--text);
+}
+.wt-item { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.wt-item strong { font-size: var(--fs-brand); font-weight: var(--fw-medium); }
+.wt-item span, .wt-state, .wt-info, .wt-code p { color: var(--muted); font-size: var(--fs-small); }
+.wt-state, .wt-passed { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding-block: 2px; }
+.wt-passed { color: var(--success); font-size: var(--fs-small); }
+.wt-passed svg { width: 16px; height: 16px; border-radius: 50%; background: var(--diff-add); }
+.wt-info { margin-top: 20px; }
+.wt-tools, .wt-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.wt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--text);
+  font-size: var(--fs-ctrl);
+  background: transparent;
+}
+.wt-link svg { width: 16px; height: 16px; color: var(--muted); }
+.wt-link[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.wt-link.wt-muted { color: var(--muted); }
+.wt-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+.wt-code { margin-block: 12px 4px; }
+.wt-file-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--sp-3);
+}
+.wt-file-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--h-control-sm);
+  padding: 2px var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-ui);
+}
+.wt-file-pill:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--text);
+}
+.wt-file-pill.is-active,
+.wt-file-pill[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--control);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.wt-file-pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wt-code .right-diff-mount { min-width: 0; }
+.wt-panel .wt-error { color: var(--danger); margin-top: 16px; }
+.wt-footer { border-top: 1px solid var(--line); margin-inline: 24px; padding-block: 16px; }
+.wt-primary {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  border-radius: var(--radius);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.wt-primary:hover:not(:disabled) { opacity: 0.87; }
+@container (max-width: 355px) {
+  .wt-scroll { padding: 16px 16px 12px; }
+  .wt-footer { margin-inline: 16px; padding-block: 12px; gap: 6px; }
+  .wt-primary { padding-inline: 12px; }
+  .wt-option { padding-inline: 12px; gap: 8px; }
+}

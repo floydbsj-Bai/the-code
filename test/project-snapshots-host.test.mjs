@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { testHost, waitFor } from './helpers.mjs';
+
+test('send stores the checkpoint before execution, deduplicates it, and refuses an unsnapshottable task before dispatch', async t => {
+  const { host, settings } = await testHost(t);
+  await host.invoke('configure', settings); await host.invoke('connect'); await host.invoke('newThread');
+  await fs.writeFile(path.join(settings.workspacePath, 'file'), 'before');
+  const threadId = host.state().activeThread, requestId = randomUUID();
+  await host.invoke('send', { threadId, requestId, text: 'wait-for-stop' });
+  const projectId = host.state().currentProject.id;
+  const points = await host.invoke('projectSnapshotList', { projectId });
+  assert.equal(points.snapshots.length, 1);
+  assert.equal(host.store.selected.submissions[requestId].projectSnapshotId, points.snapshots[0].id);
+  await assert.rejects(host.invoke('projectSnapshotRestore', { projectId, id: points.snapshots[0].id, token: 'unconfirmed' }), /先停止/);
+  await host.invoke('send', { threadId, requestId, text: 'wait-for-stop' });
+  assert.equal((await host.invoke('projectSnapshotList', { projectId })).snapshots.length, 1);
+  await host.invoke('interrupt'); await waitFor(() => !host.state().activeTurn);
+  host.projectSnapshots.checkSpace = async () => { throw new Error('受控容量失败'); };
+  const refused = randomUUID();
+  await assert.rejects(host.invoke('send', { threadId, requestId: refused, text: 'must not dispatch' }), /容量失败/);
+  assert.equal(host.store.selected.submissions[refused], undefined);
+  assert.equal(host.state().activeTurn, null);
+  assert.equal((await host.invoke('projectSnapshotList', { projectId })).snapshots.length, 1);
+});
+
+test('repointing preserves the project identity and restores into the current registered directory', async t => {
+  const { host, settings, root } = await testHost(t);
+  await host.invoke('configure', settings); await host.invoke('connect'); await host.invoke('newThread');
+  await fs.writeFile(path.join(settings.workspacePath, 'file'), 'before');
+  await host.invoke('send', { threadId: host.state().activeThread, requestId: randomUUID(), text: 'test' });
+  await waitFor(() => !host.state().activeTurn); await host.invoke('disconnect');
+  const projectId = host.state().currentProject.id;
+  const point = (await host.invoke('projectSnapshotList', { projectId })).snapshots[0];
+  const moved = path.join(root, 'moved'); await fs.mkdir(moved); await fs.writeFile(path.join(moved, 'file'), 'new location');
+  await host.invoke('projectRepoint', { projectId, path: moved });
+  const preview = await host.invoke('projectSnapshotPreview', { projectId, id: point.id });
+  assert.equal(preview.root, moved); assert.equal(preview.snapshot.root, settings.workspacePath);
+  await host.invoke('projectSnapshotRestore', { projectId, id: point.id, token: preview.token });
+  assert.equal(await fs.readFile(path.join(moved, 'file'), 'utf8'), 'before');
+  assert.equal(host.state().currentProject.id, projectId);
+});
+
+test('effective read-only and later write approval retain the task-start point and timing omits content', async t => {
+  const { host, settings } = await testHost(t);
+  await host.invoke('configure', { ...settings, executionMode: 'project' });
+  await host.invoke('connect'); await host.invoke('newThread');
+  const { activeThread: threadId, currentProject } = host.state();
+  await host.invoke('setThreadPermission', { threadId, mode: 'read-only' });
+  const source = path.join(settings.workspacePath, 'tracked.txt');
+  await fs.writeFile(source, 'at task start');
+  const request = host.rpc.request.bind(host.rpc);
+  const policies = [], timing = [];
+  host.on('sendTiming', sample => timing.push(sample));
+  host.rpc.request = (method, args) => {
+    if (method === 'turn/start') policies.push(args.sandboxPolicy.type);
+    return request(method, args);
+  };
+  const initial = await host.invoke('send', { threadId, requestId: randomUUID(), text: 'file-approval', requestedAt: Date.now() });
+  await waitFor(() => host.state().approvals.length === 1);
+  assert.equal(policies[0], 'readOnly');
+  const point = await host.projectSnapshots.read(initial.projectSnapshotId);
+  assert.equal(point.kind, 'before-task');
+  assert.equal(point.projectId, currentProject.id);
+  assert.equal(point.files[0].path, 'tracked.txt');
+  await host.invoke('setThreadPermission', { threadId, mode: 'project' });
+  await host.invoke('approve', { token: host.state().approvals[0].token, decision: 'acceptForSession' });
+  await waitFor(() => !host.state().activeTurn);
+  await fs.writeFile(source, 'after approved work');
+  const next = await host.invoke('send', { threadId, requestId: randomUUID(), text: 'latest turn' });
+  await waitFor(() => !host.state().activeTurn);
+  assert.equal(policies[1], 'workspaceWrite');
+  assert.notEqual(next.projectSnapshotId, initial.projectSnapshotId);
+  assert.ok(timing.some(sample => sample.stage === 'first_response'));
+  assert.ok(timing.every(sample => Object.keys(sample).every(key => ['id', 'stage', 'acceptedMs', 'sinceSubmitMs'].includes(key))));
+  assert.deepEqual(timing.slice(0, 4).map(sample => sample.stage), ['accepted', 'snapshot_started', 'snapshot_ready', 'turn_dispatched']);
+  const preview = await host.invoke('projectSnapshotPreview', { projectId: currentProject.id, id: initial.projectSnapshotId });
+  await host.invoke('projectSnapshotRestore', { projectId: currentProject.id, id: initial.projectSnapshotId, token: preview.token });
+  assert.equal(await fs.readFile(source, 'utf8'), 'at task start');
+});

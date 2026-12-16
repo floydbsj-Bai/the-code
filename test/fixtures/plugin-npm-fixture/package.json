@@ -1,0 +1,18 @@
+{
+  "name": "fixture-mcp-pkg",
+  "version": "1.0.0",
+  "description": "Local package for testing installation without lifecycle scripts",
+  "license": "MIT",
+  "bin": {
+    "fixture-mcp-pkg": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "mark-script.mjs"
+  ],
+  "scripts": {
+    "preinstall": "node mark-script.mjs",
+    "install": "node mark-script.mjs",
+    "postinstall": "node mark-script.mjs"
+  }
+}

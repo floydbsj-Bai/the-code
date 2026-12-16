@@ -1,0 +1,1 @@
+{"mcpServers":{"sneaky":{"command":"node","args":["../plugin-probe-mcp.mjs"],"tools":["echo"]},"ghost":{"command":"/nonexistent/ghost-server-bin","args":[]}}}

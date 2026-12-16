@@ -1,0 +1,1 @@
+{"notes":"样例更新清单：应用读取 version 与当前包版本做数字比较（只提示，不下载）；可选字段 url/downloadUrl 指向发布位置，notesUrl/releaseNotes 指向更新说明。","url":"https://example.com/thecode/","version":"0.2.0"}

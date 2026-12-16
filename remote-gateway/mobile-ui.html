@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>The Code · 手机轻遥控</title>
+<style>
+  :root {
+    --bg: #f6f6f5;
+    --surface: #ffffff;
+    --surface-soft: #f2f3f2;
+    --ink: #18181b;
+    --muted: #71717a;
+    --line: rgba(15, 23, 42, 0.09);
+    --accent: #0d9488;
+    --accent-soft: rgba(13, 148, 136, 0.10);
+    --ok: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131312;
+      --surface: #1e1e1c;
+      --surface-soft: #262624;
+      --ink: #ececeb;
+      --muted: #9a9a95;
+      --line: rgba(255, 255, 255, 0.10);
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+    max-width: 620px;
+    margin: 0 auto;
+    gap: 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 11px 14px;
+  }
+  .bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+  .dot.online { background: var(--ok); }
+  .status-text {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px;
+  }
+  .tab {
+    min-height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.approval-highlight {
+    border-color: rgba(13, 148, 136, 0.24);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .title-ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .wrap { flex-wrap: wrap; }
+  input, textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  .composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    border-radius: 16px;
+    padding: 8px 8px 8px 12px;
+    transition: border-color 0.15s ease;
+  }
+  .composer:focus-within {
+    border-color: var(--accent);
+  }
+  .composer textarea {
+    border: none;
+    background: transparent;
+    padding: 4px 0;
+    min-height: 36px;
+    max-height: 160px;
+    resize: none;
+    line-height: 1.5;
+    border-radius: 0;
+  }
+  .composer textarea:focus { border-color: transparent; }
+  .send-circle {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+  .send-circle:active:not(:disabled) { transform: scale(0.95); }
+  .send-circle:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn.sm {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+  .btn.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: transparent;
+  }
+  .btn.accent {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .btn.danger {
+    color: var(--danger);
+    border-color: rgba(220, 38, 38, 0.28);
+    background: transparent;
+  }
+  .btn.danger-solid {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .item.locked {
+    cursor: default;
+    opacity: 0.82;
+    background: var(--surface-soft);
+  }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-title {
+    font-size: 14px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pill {
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill.ok {
+    color: var(--ok);
+    border-color: rgba(22, 163, 74, 0.30);
+  }
+  .pill.accent {
+    color: var(--accent);
+    border-color: rgba(13, 148, 136, 0.35);
+    background: var(--accent-soft);
+  }
+  .pill.warn {
+    color: var(--warn);
+    border-color: rgba(217, 119, 6, 0.35);
+  }
+  .pill.lock {
+    color: var(--danger);
+    border-color: rgba(220, 38, 38, 0.32);
+    background: var(--danger-soft);
+  }
+  /* Soft capsule selectors (custom lightweight picker controls) */
+  .picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .picker-trigger {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .picker-trigger:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .picker-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .picker-tag {
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .picker-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .picker-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .picker-option {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .picker-option.selected {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .perm-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .perm-pill {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .perm-pill.selected {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .perm-pill.locked {
+    cursor: not-allowed;
+    color: var(--muted);
+    background: transparent;
+    border-style: dashed;
+    opacity: 0.72;
+    user-select: none;
+  }
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  .msg {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .msg.user {
+    background: var(--surface);
+    border-color: rgba(13, 148, 136, 0.28);
+  }
+  .msg-role {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .live-stream {
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px dashed rgba(13, 148, 136, 0.35);
+    background: var(--accent-soft);
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .approval-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface-soft);
+  }
+  .approval-card.local-only {
+    border-color: rgba(220, 38, 38, 0.32);
+    background: var(--danger-soft);
+  }
+  .approval-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .lock-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .drawer-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .chevron {
+    transition: transform 0.16s ease;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+  .muted { font-size: 12.5px; color: var(--muted); }
+  .feedback-line { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+  .feedback-line.error { color: var(--danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="title">
+      <span class="dot" id="pc-dot"></span>
+      <span>The Code</span>
+    </div>
+    <div class="bar-right">
+      <span class="status-text" id="pc-status">未连接</span>
+      <button class="btn sm hidden" id="btn-logout" type="button">退出</button>
+    </div>
+  </header>
+
+  <section class="card" id="auth-card">
+    <div class="section-title">连接手机访问令牌</div>
+    <div class="row">
+      <input id="token-input" type="password" placeholder="粘贴手机访问令牌" autocomplete="off" />
+      <button class="btn primary" id="btn-save-token" type="button">连接</button>
+    </div>
+  </section>
+
+  <nav class="tabs hidden" id="main-tabs" aria-label="主视图切换">
+    <button class="tab active" id="tab-pc" type="button">电脑同屏</button>
+    <button class="tab" id="tab-cloud" type="button">24h 云助手</button>
+  </nav>
+
+  <!-- Live PC Co-Viewing View -->
+  <main class="stack hidden" id="pc-view">
+    <section class="card approval-highlight" id="pc-approvals-card">
+      <div class="section-head">
+        <div class="section-title">
+          <span>待处理审批</span>
+          <span class="pill" id="pc-approval-count">0 项</span>
+        </div>
+        <button class="btn sm" id="btn-refresh" type="button">刷新</button>
+      </div>
+      <div class="list" id="pc-approval-list"></div>
+    </section>
+
+    <div class="lock-banner hidden" id="pc-lock-notice" role="alert"></div>
+
+    <section class="card hidden" id="pc-detail-card">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="title-ellipsis" id="pc-detail-title">会话详情</span>
+          <span class="pill accent" id="pc-detail-perm"></span>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="btn-copy-to-cloud" type="button">复制到云端</button>
+          <button class="btn sm danger hidden" id="btn-stop" type="button">停止</button>
+        </div>
+      </div>
+      <div class="messages" id="pc-messages"></div>
+      <div class="live-stream hidden" id="pc-live-delta"></div>
+      <div class="composer">
+        <textarea id="pc-followup-input" rows="1" enterkeyhint="enter" placeholder="追问或继续推进当前会话…"></textarea>
+        <button class="send-circle" id="btn-pc-followup" type="button" aria-label="发送追问">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="feedback-line" id="pc-followup-feedback"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">电脑会话</span>
+      </div>
+      <div class="list" id="pc-session-list"></div>
+    </section>
+
+    <section class="card" id="control-card">
+      <div class="section-title">派发新任务</div>
+      <div class="picker-group">
+        <button class="picker-trigger" id="project-picker-btn" type="button" aria-expanded="false" aria-controls="project-picker-panel">
+          <span class="picker-label">
+            <span class="picker-tag">项目</span>
+            <span class="picker-value" id="project-picker-label">暂无已登记项目</span>
+          </span>
+          <svg class="chevron" id="project-picker-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="picker-tray hidden" id="project-picker-panel" role="listbox" aria-label="选择项目"></div>
+      </div>
+      <div class="perm-bar" id="perm-picker" role="radiogroup" aria-label="执行权限">
+        <button class="perm-pill selected" type="button" role="radio" aria-checked="true" data-perm="read-only">只读核查</button>
+        <button class="perm-pill" type="button" role="radio" aria-checked="false" data-perm="project">项目内自动</button>
+        <span class="perm-pill locked" aria-disabled="true" data-locked="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>完全访问 · 仅限电脑本机</span>
+        </span>
+      </div>
+      <div class="composer">
+        <textarea id="prompt-input" rows="1" enterkeyhint="enter" placeholder="给电脑上的 The Code 派发新任务…"></textarea>
+        <button class="send-circle" id="btn-send" type="button" aria-label="派发任务">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="feedback-line" id="feedback"></div>
+    </section>
+  </main>
+
+  <!-- 24h Cloud Assistant View (always works even when PC is offline) -->
+  <main class="stack hidden" id="cloud-view">
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">24h 云助手会话</span>
+        <div class="row">
+          <span class="pill" id="cloud-quota">额度 —</span>
+          <button class="btn sm primary" id="btn-new-cloud" type="button">新建</button>
+        </div>
+      </div>
+      <div class="list" id="cloud-session-list"></div>
+    </section>
+
+    <section class="card hidden" id="cloud-chat-card">
+      <div class="section-head">
+        <span class="section-title title-ellipsis" id="cloud-chat-title">云端对话</span>
+        <button class="btn sm" id="btn-copy-to-pc" type="button">复制到电脑</button>
+      </div>
+      <div class="messages" id="cloud-messages"></div>
+      <div class="live-stream hidden" id="cloud-stream-preview"></div>
+      <div class="composer">
+        <textarea id="cloud-prompt" rows="1" enterkeyhint="enter" placeholder="发消息给 24h 云端助手…"></textarea>
+        <button class="send-circle" id="btn-cloud-send" type="button" aria-label="发送云端消息">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="feedback-line" id="cloud-feedback"></div>
+    </section>
+
+    <section class="card" id="schedule-drawer">
+      <button class="drawer-toggle" id="btn-toggle-schedules" type="button" aria-expanded="false" aria-controls="schedule-drawer-body">
+        <span class="section-title">
+          <span>24h 云端定时任务</span>
+          <span class="pill" id="schedule-count">0 项</span>
+        </span>
+        <svg class="chevron" id="schedule-drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="stack hidden" id="schedule-drawer-body">
+        <div class="list" id="cloud-schedule-list"></div>
+        <div class="row">
+          <input id="sched-name" placeholder="任务名称" />
+          <input id="sched-cron" placeholder="Cron 如 0 9 * * *" style="max-width:155px" />
+        </div>
+        <div class="row">
+          <input id="sched-prompt" placeholder="到点执行的云端提示词" />
+          <button class="btn sm primary" id="btn-add-schedule" type="button">添加</button>
+        </div>
+        <div class="feedback-line" id="cloud-schedule-feedback"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const TOKEN_KEY = 'thecode.remote.mobileToken';
+  const ESCALATED_LOCK_MSG = '该会话已切为完全访问权限，已按安全红线在手机端锁定';
+  const LOCAL_ONLY_NOTICE = '安全红线：越界或完全访问仅限电脑屏幕前本机确认';
+  const LEGACY_GATEWAY_MSG = '网关版本过低，请更新服务端';
+
+  let authEpoch = 0;
+  let authRequestAbort = null;
+  let pcOpenSeq = 0;
+  let pcSelectionEpoch = 0;
+  let cloudOpenSeq = 0;
+  let activeTab = 'cloud';
+  let hasUserSelectedTab = false;
+  let lastKnownNodeOnline = null;
+  let activeCloudSessionId = null;
+  let pendingCloudSessionId = null;
+  let activePcThreadId = null;
+  let pendingPcThreadId = null;
+  let activePcRunning = false;
+  let nodeOnline = false;
+  let serverLatestSeq = 0;
+  let lastProcessedSeq = 0;
+  let streamAbort = null;
+  let streamReconnectTimer = null;
+  let pcLiveBuffer = '';
+  let cloudLiveBuffer = '';
+  let cloudSending = false;
+  let pcSending = false;
+  let copyingToPc = false;
+  let mobileProjects = [];
+  let legacyGatewayDetected = false;
+  let selectedProjectId = '';
+  let projectPickerOpen = false;
+  let selectedPermission = 'read-only';
+  let scheduleDrawerOpen = false;
+  let confirmDeleteScheduleId = null;
+  let cachedSchedules = [];
+
+  const $ = id => document.getElementById(id);
+  const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function makeLockIcon(size = 14) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.flexShrink = '0';
+    svg.style.marginTop = '2px';
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', '3');
+    rect.setAttribute('y', '11');
+    rect.setAttribute('width', '18');
+    rect.setAttribute('height', '11');
+    rect.setAttribute('rx', '2');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M7 11V7a5 5 0 0 1 10 0v4');
+    svg.append(rect, path);
+    return svg;
+  }
+
+  function formatPermLabel(perm) {
+    if (perm === 'read-only') return '只读核查';
+    if (perm === 'project') return '项目内自动';
+    if (perm === 'full') return '完全访问';
+    return String(perm || '');
+  }
+
+  function formatApprovalMethod(method) {
+    if (method === 'item/fileChange/requestApproval') return '文件改动审批';
+    if (method === 'item/commandExecution/requestApproval') return '命令执行审批';
+    if (method === 'mcpServer/elicitation/request') return '外部工具审批';
+    return '待确认操作';
+  }
+
+  function setFeedback(id, text, isError = false) {
+    const node = $(id);
+    if (!node) return;
+    node.textContent = text || '';
+    node.classList.toggle('error', Boolean(isError && text));
+  }
+
+  function bindAutoGrow(textarea) {
+    if (!textarea) return;
+    textarea.addEventListener('input', () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+    });
+  }
+
+  function clearTextarea(textarea) {
+    if (!textarea) return;
+    textarea.value = '';
+    textarea.style.height = '';
+  }
+
+  function currentAuthSignal() {
+    if (!authRequestAbort || authRequestAbort.signal.aborted) {
+      authRequestAbort = new AbortController();
+    }
+    return authRequestAbort.signal;
+  }
+
+  function abortInFlightRequests() {
+    if (authRequestAbort) {
+      authRequestAbort.abort();
+      authRequestAbort = null;
+    }
+  }
+
+  function syncCopyToPcButton() {
+    const btn = $('btn-copy-to-pc');
+    if (btn) btn.disabled = !nodeOnline || copyingToPc;
+  }
+
+  function syncPcSessionSelectionUi() {
+    const listEl = $('pc-session-list');
+    if (!listEl?.children) return;
+    for (const row of Array.from(listEl.children)) {
+      const tid = row?.dataset?.threadId;
+      if (!tid) continue;
+      row.classList.toggle('active', tid === activePcThreadId);
+    }
+  }
+
+  function syncCloudSessionSelectionUi() {
+    const listEl = $('cloud-session-list');
+    if (!listEl?.children) return;
+    for (const row of Array.from(listEl.children)) {
+      const sid = row?.dataset?.sessionId;
+      if (!sid) continue;
+      row.classList.toggle('active', sid === activeCloudSessionId);
+    }
+  }
+
+  function resetFormState() {
+    clearTextarea($('prompt-input'));
+    clearTextarea($('pc-followup-input'));
+    clearTextarea($('cloud-prompt'));
+    if ($('sched-name')) $('sched-name').value = '';
+    if ($('sched-cron')) $('sched-cron').value = '';
+    if ($('sched-prompt')) $('sched-prompt').value = '';
+    if ($('token-input')) $('token-input').value = '';
+    setFeedback('feedback', '');
+    setFeedback('pc-followup-feedback', '');
+    setFeedback('cloud-feedback', '');
+    setFeedback('cloud-schedule-feedback', '');
+    setSelectedPermission('read-only');
+    cloudSending = false;
+    pcSending = false;
+    copyingToPc = false;
+    if ($('btn-cloud-send')) $('btn-cloud-send').disabled = false;
+    if ($('btn-pc-followup')) $('btn-pc-followup').disabled = false;
+    if ($('btn-send')) $('btn-send').disabled = false;
+    if ($('btn-copy-to-cloud')) $('btn-copy-to-cloud').disabled = false;
+    syncCopyToPcButton();
+  }
+
+  function clearPcDetailView() {
+    pcOpenSeq++;
+    pcSelectionEpoch++;
+    activePcThreadId = null;
+    pendingPcThreadId = null;
+    activePcRunning = false;
+    pcLiveBuffer = '';
+    $('pc-detail-title').textContent = '会话详情';
+    $('pc-detail-perm').textContent = '';
+    $('pc-messages').replaceChildren();
+    $('pc-live-delta').textContent = '';
+    $('pc-live-delta').classList.add('hidden');
+    $('btn-stop').classList.add('hidden');
+    $('pc-detail-card').classList.add('hidden');
+    clearTextarea($('pc-followup-input'));
+    setFeedback('pc-followup-feedback', '');
+    syncPcSessionSelectionUi();
+  }
+
+  function hidePcLockNotice() {
+    const banner = $('pc-lock-notice');
+    if (!banner) return;
+    banner.replaceChildren();
+    banner.classList.add('hidden');
+  }
+
+  function lockEscalatedPcSession(notice = ESCALATED_LOCK_MSG) {
+    clearPcDetailView();
+    const banner = $('pc-lock-notice');
+    if (banner) {
+      banner.replaceChildren(makeLockIcon(15), el('span', '', notice));
+      banner.classList.remove('hidden');
+    }
+    setFeedback('feedback', notice, true);
+  }
+
+  function stopEventStream() {
+    if (streamReconnectTimer) {
+      clearTimeout(streamReconnectTimer);
+      streamReconnectTimer = null;
+    }
+    if (streamAbort) {
+      streamAbort.abort();
+      streamAbort = null;
+    }
+  }
+
+  function clearAuthState(message) {
+    authEpoch++;
+    pcSelectionEpoch++;
+    cloudOpenSeq++;
+    abortInFlightRequests();
+    stopEventStream();
+    sessionStorage.removeItem(TOKEN_KEY);
+    clearPcDetailView();
+    hidePcLockNotice();
+    activeCloudSessionId = null;
+    pendingCloudSessionId = null;
+    hasUserSelectedTab = false;
+    lastKnownNodeOnline = null;
+    nodeOnline = false;
+    mobileProjects = [];
+    legacyGatewayDetected = false;
+    selectedProjectId = '';
+    projectPickerOpen = false;
+    confirmDeleteScheduleId = null;
+    cachedSchedules = [];
+    cloudLiveBuffer = '';
+    resetFormState();
+    setScheduleDrawerOpen(false);
+    $('cloud-chat-card').classList.add('hidden');
+    $('cloud-messages').replaceChildren();
+    $('cloud-stream-preview').textContent = '';
+    $('cloud-stream-preview').classList.add('hidden');
+    $('cloud-session-list').replaceChildren();
+    $('cloud-schedule-list').replaceChildren();
+    $('pc-approval-list').replaceChildren();
+    $('pc-session-list').replaceChildren();
+    $('pc-dot').classList.remove('online');
+    $('pc-status').textContent = message || '未连接';
+    $('btn-logout').classList.add('hidden');
+    $('auth-card').classList.remove('hidden');
+    $('main-tabs').classList.add('hidden');
+    $('cloud-view').classList.add('hidden');
+    $('pc-view').classList.add('hidden');
+    renderProjectPicker();
+  }
+
+  async function api(path, opts = {}) {
+    const headers = { Authorization: `Bearer ${getToken()}`, ...(opts.headers || {}) };
+    if (opts.body !== undefined && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const signal = opts.signal || currentAuthSignal();
+    const res = await fetch(path, { ...opts, headers, signal });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && res.status !== 202) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.code = data.code || '';
+      throw err;
+    }
+    return data;
+  }
+
+  function setSelectedPermission(next) {
+    if (next !== 'read-only' && next !== 'project') return;
+    selectedPermission = next;
+    const buttons = $('perm-picker')?.querySelectorAll?.('button[data-perm]') || [];
+    for (const btn of buttons) {
+      const active = btn.dataset.perm === selectedPermission;
+      btn.classList.toggle('selected', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    }
+  }
+
+  function setProjectPickerOpen(open) {
+    projectPickerOpen = Boolean(open && mobileProjects.length > 0);
+    $('project-picker-panel').classList.toggle('hidden', !projectPickerOpen);
+    $('project-picker-btn').setAttribute('aria-expanded', projectPickerOpen ? 'true' : 'false');
+    $('project-picker-chevron').classList.toggle('open', projectPickerOpen);
+  }
+
+  function renderProjectPicker() {
+    const validIds = new Set(mobileProjects.map(p => p.id));
+    if (!selectedProjectId || !validIds.has(selectedProjectId)) {
+      selectedProjectId = mobileProjects[0]?.id || '';
+    }
+    const current = mobileProjects.find(p => p.id === selectedProjectId) || null;
+    $('project-picker-label').textContent = current
+      ? current.name
+      : (legacyGatewayDetected ? LEGACY_GATEWAY_MSG : '暂无已登记项目');
+    $('project-picker-btn').disabled = mobileProjects.length === 0;
+
+    const panel = $('project-picker-panel');
+    if (!mobileProjects.length) {
+      panel.replaceChildren();
+      setProjectPickerOpen(false);
+      return;
+    }
+    panel.replaceChildren(...mobileProjects.map(p => {
+      const opt = el('button', `picker-option${p.id === selectedProjectId ? ' selected' : ''}`, p.name);
+      opt.type = 'button';
+      opt.setAttribute('role', 'option');
+      opt.setAttribute('aria-selected', p.id === selectedProjectId ? 'true' : 'false');
+      opt.dataset.projectId = p.id;
+      opt.onclick = () => {
+        selectedProjectId = p.id;
+        renderProjectPicker();
+        setProjectPickerOpen(false);
+      };
+      return opt;
+    }));
+  }
+
+  function setScheduleDrawerOpen(open) {
+    scheduleDrawerOpen = Boolean(open);
+    $('schedule-drawer-body').classList.toggle('hidden', !scheduleDrawerOpen);
+    $('btn-toggle-schedules').setAttribute('aria-expanded', scheduleDrawerOpen ? 'true' : 'false');
+    $('schedule-drawer-chevron').classList.toggle('open', scheduleDrawerOpen);
+  }
+
+  function applyTabVisibility(next) {
+    activeTab = next === 'pc' ? 'pc' : 'cloud';
+    $('tab-pc').classList.toggle('active', activeTab === 'pc');
+    $('tab-cloud').classList.toggle('active', activeTab === 'cloud');
+    $('pc-view').classList.toggle('hidden', activeTab !== 'pc');
+    $('cloud-view').classList.toggle('hidden', activeTab !== 'cloud');
+  }
+
+  function switchTab(next, { userInitiated = false } = {}) {
+    if (userInitiated) hasUserSelectedTab = true;
+    applyTabVisibility(next);
+    if (activeTab === 'pc') void refreshPcData();
+    if (activeTab === 'cloud') void refreshCloudData();
+  }
+
+  function renderMessages(container, list) {
+    const nodes = (list || []).map(item => {
+      const role = item.role === 'user' ? 'user' : 'assistant';
+      const box = el('div', `msg ${role}`);
+      box.appendChild(el('div', 'msg-role', role === 'user' ? '你' : '助手'));
+      box.appendChild(el('div', '', item.content ?? item.text ?? ''));
+      return box;
+    });
+    if (!nodes.length) nodes.push(el('div', 'muted', '暂无消息'));
+    container.replaceChildren(...nodes);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function renderScheduleList(schedules) {
+    cachedSchedules = Array.isArray(schedules) ? schedules : [];
+    $('schedule-count').textContent = `${cachedSchedules.length} 项`;
+    if (confirmDeleteScheduleId && !cachedSchedules.some(s => s.id === confirmDeleteScheduleId)) {
+      confirmDeleteScheduleId = null;
+    }
+    const schedList = $('cloud-schedule-list');
+    if (!cachedSchedules.length) {
+      schedList.replaceChildren(el('div', 'muted', '暂无云端定时任务'));
+      return;
+    }
+    schedList.replaceChildren(...cachedSchedules.map(sc => {
+      const row = el('div', 'item locked');
+      const top = el('div', 'item-top');
+      top.appendChild(el('span', 'item-title', sc.name));
+      const actions = el('div', 'row');
+      if (confirmDeleteScheduleId === sc.id) {
+        const confirmBtn = el('button', 'btn sm danger-solid', '确认删除');
+        const cancelBtn = el('button', 'btn sm', '取消');
+        confirmBtn.type = cancelBtn.type = 'button';
+        confirmBtn.onclick = async e => {
+          e.stopPropagation();
+          const epoch = authEpoch;
+          confirmBtn.disabled = true;
+          try {
+            await api(`./api/cloud/schedules/${encodeURIComponent(sc.id)}`, { method: 'DELETE' });
+            if (epoch !== authEpoch || !getToken()) return;
+            confirmDeleteScheduleId = null;
+            setFeedback('cloud-schedule-feedback', '');
+            void refreshCloudData();
+          } catch (err) {
+            if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+            setFeedback('cloud-schedule-feedback', err.message, true);
+            confirmBtn.disabled = false;
+          }
+        };
+        cancelBtn.onclick = e => {
+          e.stopPropagation();
+          confirmDeleteScheduleId = null;
+          renderScheduleList(cachedSchedules);
+        };
+        actions.append(confirmBtn, cancelBtn);
+      } else {
+        const del = el('button', 'btn sm danger', '删除');
+        del.type = 'button';
+        del.onclick = e => {
+          e.stopPropagation();
+          confirmDeleteScheduleId = sc.id;
+          renderScheduleList(cachedSchedules);
+        };
+        actions.append(del);
+      }
+      top.appendChild(actions);
+      row.appendChild(top);
+      const nextStr = sc.nextRunAt ? new Date(sc.nextRunAt).toLocaleString() : '无';
+      row.appendChild(el('div', 'muted', `状态：${sc.lastStatus || '待执行'} · 下次：${nextStr}`));
+      return row;
+    }));
+  }
+
+  async function refreshCloudData() {
+    if (!getToken()) return;
+    const epoch = authEpoch;
+    try {
+      const [sessRes, schedRes] = await Promise.all([
+        api('./api/cloud/sessions'),
+        api('./api/cloud/schedules'),
+      ]);
+      if (epoch !== authEpoch || !getToken()) return;
+      const sessions = sessRes.sessions || [];
+      const listEl = $('cloud-session-list');
+      if (!sessions.length) {
+        listEl.replaceChildren(el('div', 'muted', '暂无云端会话，点右上角「新建」即可开始'));
+      } else {
+        listEl.replaceChildren(...sessions.map(s => {
+          const row = el('div', `item${s.id === activeCloudSessionId ? ' active' : ''}`);
+          row.dataset.sessionId = s.id;
+          const top = el('div', 'item-top');
+          top.appendChild(el('span', 'item-title', s.title));
+          top.appendChild(el('span', 'pill ok', s.sourceHost === 'pc' ? '源自电脑副本' : '云端主控'));
+          row.appendChild(top);
+          row.appendChild(el('div', 'muted', `${s.messageCount || 0} 条消息 · ${s.status === 'running' ? '思考中' : '就绪'}`));
+          row.onclick = () => void openCloudSession(s.id);
+          return row;
+        }));
+      }
+      renderScheduleList(schedRes.schedules || []);
+      if (activeCloudSessionId && !pendingCloudSessionId) {
+        await openCloudSession(activeCloudSessionId);
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if (err?.status === 401) { clearAuthState(err.message); return; }
+      setFeedback('cloud-feedback', err.message, true);
+    }
+  }
+
+  async function openCloudSession(id) {
+    if (!getToken() || !id) return false;
+    const epoch = authEpoch;
+    const seq = ++cloudOpenSeq;
+    pendingCloudSessionId = id;
+    const isStale = () => epoch !== authEpoch || seq !== cloudOpenSeq || !getToken();
+    try {
+      const data = await api(`./api/cloud/sessions/${encodeURIComponent(id)}`);
+      if (isStale()) return false;
+      pendingCloudSessionId = null;
+      activeCloudSessionId = id;
+      $('cloud-chat-card').classList.remove('hidden');
+      $('cloud-chat-title').textContent = data.session.title;
+      syncCopyToPcButton();
+      renderMessages($('cloud-messages'), data.messages);
+      syncCloudSessionSelectionUi();
+      return true;
+    } catch (err) {
+      if (pendingCloudSessionId === id && seq === cloudOpenSeq) {
+        pendingCloudSessionId = null;
+      }
+      if (err?.name === 'AbortError' || isStale()) return false;
+      if (err?.status === 401) {
+        clearAuthState(err.message);
+        return false;
+      }
+      setFeedback('cloud-feedback', err.message, true);
+      return false;
+    }
+  }
+
+  async function refreshPcData() {
+    if (!getToken()) return;
+    if (!nodeOnline) {
+      $('pc-approval-count').textContent = '0 项';
+      $('pc-approval-count').className = 'pill';
+      $('pc-approval-list').replaceChildren(el('div', 'muted', '电脑当前离线，可切至「24h 云助手」继续使用'));
+      $('pc-session-list').replaceChildren(el('div', 'muted', '等待电脑连入…'));
+      return;
+    }
+    const epoch = authEpoch;
+    try {
+      const [sessRes, appRes] = await Promise.all([
+        api('./api/pc/sessions'),
+        api('./api/pc/approvals'),
+      ]);
+      if (epoch !== authEpoch || !getToken()) return;
+      const approvals = appRes.approvals || [];
+      const countBadge = $('pc-approval-count');
+      countBadge.textContent = `${approvals.length} 项`;
+      countBadge.className = approvals.length ? 'pill warn' : 'pill';
+
+      const appEl = $('pc-approval-list');
+      if (!approvals.length) {
+        appEl.replaceChildren(el('div', 'muted', '当前无待处理审批'));
+      } else {
+        appEl.replaceChildren(...approvals.map(a => {
+          const card = el('div', `approval-card${a.localOnly ? ' local-only' : ''}`);
+          const top = el('div', 'item-top');
+          const methodLabel = formatApprovalMethod(a.method);
+          const titleText = a.reason || methodLabel;
+          top.appendChild(el('span', 'item-title', titleText));
+          top.appendChild(el('span', `pill ${a.localOnly ? 'lock' : 'warn'}`, a.localOnly ? '仅限电脑本机确认' : '项目内审批'));
+          card.appendChild(top);
+          if (a.reason && a.reason !== methodLabel) {
+            card.appendChild(el('div', 'approval-meta', methodLabel));
+          }
+          if (a.localOnly) {
+            const lockBox = el('div', 'lock-banner');
+            lockBox.append(makeLockIcon(14), el('span', '', LOCAL_ONLY_NOTICE));
+            card.appendChild(lockBox);
+          } else {
+            if (a.command) card.appendChild(el('div', 'code', a.command));
+            const actions = el('div', 'row');
+            const okBtn = el('button', 'btn sm accent', '单次批准');
+            const noBtn = el('button', 'btn sm danger', '拒绝');
+            okBtn.type = noBtn.type = 'button';
+            okBtn.onclick = () => {
+              okBtn.disabled = noBtn.disabled = true;
+              void resolveApproval(a.token, 'accept');
+            };
+            noBtn.onclick = () => {
+              okBtn.disabled = noBtn.disabled = true;
+              void resolveApproval(a.token, 'decline');
+            };
+            actions.append(okBtn, noBtn);
+            card.appendChild(actions);
+          }
+          return card;
+        }));
+      }
+
+      const sessions = sessRes.sessions || [];
+      const listEl = $('pc-session-list');
+      if (!sessions.length) {
+        listEl.replaceChildren(el('div', 'muted', '电脑端暂无会话'));
+      } else {
+        listEl.replaceChildren(...sessions.map(s => {
+          const locked = !s.remoteControlAllowed;
+          const row = el('div', `item${s.id === activePcThreadId ? ' active' : ''}${locked ? ' locked' : ''}`);
+          row.dataset.threadId = s.id;
+          const top = el('div', 'item-top');
+          top.appendChild(el('span', 'item-title', s.title));
+          const badge = locked
+            ? el('span', 'pill lock', '完全访问 · 仅限电脑')
+            : el('span', `pill ${s.status === 'running' ? 'warn' : 'ok'}`, s.status === 'running' ? '运行中' : formatPermLabel(s.permission));
+          top.appendChild(badge);
+          row.appendChild(top);
+          row.appendChild(el('div', 'muted', `${s.projectName || '默认工作区'}${s.pendingApprovals ? ` · ${s.pendingApprovals} 项审批` : ''}`));
+          if (!locked) row.onclick = () => void openPcSession(s.id, { userInitiated: true });
+          return row;
+        }));
+      }
+
+      if (activePcThreadId) {
+        const matched = sessions.find(s => s.id === activePcThreadId);
+        if (matched && !matched.remoteControlAllowed) {
+          lockEscalatedPcSession();
+        } else if (!pendingPcThreadId || pendingPcThreadId === activePcThreadId) {
+          await openPcSession(activePcThreadId, { preserveLive: true });
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if (err?.status === 401) { clearAuthState(err.message); return; }
+      setFeedback('feedback', err.message, true);
+    }
+  }
+
+  async function openPcSession(threadId, { preserveLive = false, userInitiated = false, autoOpen = false } = {}) {
+    if (!getToken() || !threadId) return false;
+    if (userInitiated || (!preserveLive && !autoOpen)) {
+      pcSelectionEpoch++;
+    }
+    const epoch = authEpoch;
+    const seq = ++pcOpenSeq;
+    const switching = activePcThreadId !== threadId;
+    pendingPcThreadId = threadId;
+    const isStale = () => epoch !== authEpoch || seq !== pcOpenSeq || !getToken();
+
+    try {
+      const data = await api(`./api/pc/sessions/${encodeURIComponent(threadId)}`);
+      if (isStale()) return false;
+      pendingPcThreadId = null;
+      activePcThreadId = threadId;
+      if (switching || !preserveLive) {
+        pcLiveBuffer = '';
+        $('pc-live-delta').textContent = '';
+        $('pc-live-delta').classList.add('hidden');
+      }
+      hidePcLockNotice();
+      activePcRunning = Boolean(data.running);
+      $('pc-detail-card').classList.remove('hidden');
+      $('pc-detail-title').textContent = data.session?.title || '会话详情';
+      $('pc-detail-perm').textContent = formatPermLabel(data.session?.permission);
+      $('btn-stop').classList.toggle('hidden', !activePcRunning);
+      renderMessages($('pc-messages'), data.items);
+      if (!activePcRunning && !pcLiveBuffer) {
+        $('pc-live-delta').classList.add('hidden');
+      }
+      syncPcSessionSelectionUi();
+      return true;
+    } catch (err) {
+      if (err?.name === 'AbortError' || isStale()) return false;
+      pendingPcThreadId = null;
+      if (err?.status === 401) {
+        clearAuthState(err.message);
+        return false;
+      }
+      if (err?.status === 403 || err?.code === 'REMOTE_PERMISSION_FORBIDDEN') {
+        lockEscalatedPcSession();
+        return false;
+      }
+      if (err?.status === 404) {
+        if (activePcThreadId === threadId) {
+          clearPcDetailView();
+        }
+        setFeedback('feedback', err.message || '该会话已不存在', true);
+        return false;
+      }
+      if (activePcThreadId === threadId && !$('pc-detail-card').classList.contains('hidden')) {
+        setFeedback('pc-followup-feedback', err.message, true);
+      } else {
+        setFeedback('feedback', err.message, true);
+      }
+      return false;
+    }
+  }
+
+  async function resolveApproval(token, decision) {
+    if (!getToken()) return;
+    const epoch = authEpoch;
+    try {
+      await api(`./api/pc/approvals/${encodeURIComponent(token)}/resolve`, {
+        method: 'POST',
+        body: JSON.stringify({ decision }),
+      });
+      if (epoch !== authEpoch || !getToken()) return;
+      setFeedback('feedback', decision === 'accept' ? '已单次批准' : '已拒绝');
+      void refreshPcData();
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if (err?.status === 401) { clearAuthState(err.message); return; }
+      setFeedback('feedback', err.message, true);
+      void refreshPcData();
+    }
+  }
+
+  async function refreshStatus() {
+    if (!getToken()) return;
+    const epoch = authEpoch;
+    try {
+      const data = await api('./api/status');
+      if (epoch !== authEpoch || !getToken()) return;
+      $('auth-card').classList.add('hidden');
+      $('main-tabs').classList.remove('hidden');
+      $('btn-logout').classList.remove('hidden');
+
+      const prevOnline = lastKnownNodeOnline;
+      nodeOnline = Boolean(data.nodeOnline);
+      lastKnownNodeOnline = nodeOnline;
+
+      if (Number.isFinite(data.latestSeq) && data.latestSeq > serverLatestSeq) {
+        serverLatestSeq = data.latestSeq;
+        if (lastProcessedSeq === 0 && !streamAbort) lastProcessedSeq = serverLatestSeq;
+      }
+      $('pc-dot').classList.toggle('online', nodeOnline);
+      $('pc-status').textContent = nodeOnline
+        ? `电脑在线${data.node?.deviceName ? ` · ${data.node.deviceName}` : ''}`
+        : '电脑离线 · 云助手可用';
+      if (data.cloud) {
+        $('cloud-quota').textContent = `今日 ${data.cloud.usedToday}/${data.cloud.dailyLimit}`;
+      }
+      syncCopyToPcButton();
+
+      const hasMobileProjectsField = Array.isArray(data.mobileProjects);
+      const rawProjects = hasMobileProjectsField
+        ? data.mobileProjects
+        : (Array.isArray(data.node?.projects) ? data.node.projects : []);
+      const validProjects = rawProjects
+        .map(p => ({
+          id: String(p?.id ?? p?.projectId ?? '').trim(),
+          name: String(p?.name ?? '').trim(),
+        }))
+        .filter(p => p.id && p.name);
+      legacyGatewayDetected = !hasMobileProjectsField
+        && rawProjects.length > 0
+        && validProjects.length === 0
+        && rawProjects.some(p => p && typeof p === 'object' && !String(p.id ?? p.projectId ?? '').trim() && Boolean(String(p.name ?? '').trim() || typeof p.path === 'string'));
+      mobileProjects = validProjects;
+      renderProjectPicker();
+      if (legacyGatewayDetected) {
+        setFeedback('feedback', LEGACY_GATEWAY_MSG, true);
+      } else if ($('feedback').textContent === LEGACY_GATEWAY_MSG) {
+        setFeedback('feedback', '');
+      }
+
+      if (prevOnline === null) {
+        applyTabVisibility(nodeOnline ? 'pc' : 'cloud');
+      } else if (!hasUserSelectedTab) {
+        if (!nodeOnline && activeTab === 'pc') {
+          applyTabVisibility('cloud');
+        } else if (nodeOnline && activeTab === 'cloud' && !activeCloudSessionId) {
+          applyTabVisibility('pc');
+        }
+      }
+
+      if (activeTab === 'pc') void refreshPcData();
+      if (activeTab === 'cloud') void refreshCloudData();
+      ensureEventStream();
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch) return;
+      $('pc-status').textContent = err.message;
+      if (err?.status === 401 || /令牌无效|401/.test(err.message)) {
+        clearAuthState(err.message);
+      }
+    }
+  }
+
+  function ensureEventStream() {
+    if (streamAbort || !getToken()) return;
+    const epoch = authEpoch;
+    const ctrl = new AbortController();
+    streamAbort = ctrl;
+    (async () => {
+      try {
+        const res = await fetch(`./api/events/stream?afterSeq=${lastProcessedSeq}`, {
+          headers: { Authorization: `Bearer ${getToken()}`, Accept: 'text/event-stream' },
+          signal: ctrl.signal,
+        });
+        if (epoch !== authEpoch) return;
+        if (res.status === 401) {
+          clearAuthState('访问令牌已失效，请重新输入');
+          return;
+        }
+        if (!res.ok || !res.body) throw new Error('stream failed');
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buf = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done || epoch !== authEpoch) break;
+          buf += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+          let idx;
+          while ((idx = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, idx);
+            buf = buf.slice(idx + 2);
+            const lines = block.split('\n');
+            const eventLine = lines.find(l => l.startsWith('event:'));
+            const dataLines = lines.filter(l => l.startsWith('data:')).map(l => l.slice(5).trimStart());
+            if (!dataLines.length) continue;
+            let ev;
+            try { ev = JSON.parse(dataLines.join('\n').trim()); } catch { continue; }
+            const eventKind = eventLine ? eventLine.slice(6).trim() : ev?.kind;
+            if (eventKind === 'resync_required' || ev?.kind === 'resync_required') {
+              if (Number.isFinite(ev?.latestSeq) && ev.latestSeq > lastProcessedSeq) {
+                lastProcessedSeq = ev.latestSeq;
+                serverLatestSeq = Math.max(serverLatestSeq, ev.latestSeq);
+              }
+              void refreshStatus();
+              continue;
+            }
+            if (Number.isFinite(ev?.seq) && ev.seq > lastProcessedSeq) {
+              lastProcessedSeq = ev.seq;
+              serverLatestSeq = Math.max(serverLatestSeq, ev.seq);
+            }
+            handleStreamEvent(ev);
+          }
+        }
+      } catch { /* reconnect below */ }
+      if (streamAbort === ctrl) {
+        streamAbort = null;
+        if (epoch === authEpoch && getToken()) {
+          streamReconnectTimer = setTimeout(() => {
+            streamReconnectTimer = null;
+            if (epoch === authEpoch) ensureEventStream();
+          }, 3000);
+        }
+      }
+    })();
+  }
+
+  function handleStreamEvent(ev) {
+    if (!ev) return;
+    if (ev.kind === 'pc.delta' && ev.sessionId === activePcThreadId && ev.payload?.delta) {
+      activePcRunning = true;
+      $('btn-stop').classList.remove('hidden');
+      pcLiveBuffer += ev.payload.delta;
+      $('pc-live-delta').textContent = pcLiveBuffer;
+      $('pc-live-delta').classList.remove('hidden');
+    } else if (ev.kind === 'pc.turn_started') {
+      if (ev.sessionId === activePcThreadId) {
+        activePcRunning = true;
+        $('btn-stop').classList.remove('hidden');
+      }
+      if (activeTab === 'pc') void refreshPcData();
+    } else if (ev.kind === 'cloud.message.delta' && ev.sessionId === activeCloudSessionId && ev.payload?.delta) {
+      cloudLiveBuffer += ev.payload.delta;
+      $('cloud-stream-preview').textContent = cloudLiveBuffer;
+      $('cloud-stream-preview').classList.remove('hidden');
+    } else if (ev.kind === 'pc.turn_completed' && ev.sessionId === activePcThreadId) {
+      activePcRunning = false;
+      $('btn-stop').classList.add('hidden');
+      pcLiveBuffer = '';
+      $('pc-live-delta').textContent = '';
+      $('pc-live-delta').classList.add('hidden');
+      if (activeTab === 'pc') void refreshPcData();
+    } else if (ev.kind === 'pc.approval_requested' || ev.kind === 'pc.approval_resolved' || ev.kind === 'pc.turn_completed') {
+      if (activeTab === 'pc') void refreshPcData();
+    } else if (ev.kind === 'cloud.message.appended' && activeTab === 'cloud') {
+      void refreshCloudData();
+    } else if (ev.kind === 'node_online' || ev.kind === 'node_offline') {
+      void refreshStatus();
+    }
+  }
+
+  // Bind UI controls
+  bindAutoGrow($('pc-followup-input'));
+  bindAutoGrow($('prompt-input'));
+  bindAutoGrow($('cloud-prompt'));
+
+  $('btn-save-token').onclick = () => {
+    const t = $('token-input').value.trim();
+    if (!t) return;
+    authEpoch++;
+    abortInFlightRequests();
+    stopEventStream();
+    sessionStorage.setItem(TOKEN_KEY, t);
+    $('token-input').value = '';
+    void refreshStatus();
+  };
+  $('token-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('btn-save-token').click();
+  });
+  $('btn-logout').onclick = () => clearAuthState('已退出连接');
+  $('tab-pc').onclick = () => switchTab('pc', { userInitiated: true });
+  $('tab-cloud').onclick = () => switchTab('cloud', { userInitiated: true });
+  $('btn-refresh').onclick = () => void refreshStatus();
+  $('project-picker-btn').onclick = () => setProjectPickerOpen(!projectPickerOpen);
+  $('btn-toggle-schedules').onclick = () => setScheduleDrawerOpen(!scheduleDrawerOpen);
+
+  for (const btn of $('perm-picker').querySelectorAll('button[data-perm]')) {
+    btn.onclick = () => setSelectedPermission(btn.dataset.perm);
+  }
+
+  $('btn-new-cloud').onclick = async () => {
+    if (!getToken()) return;
+    const epoch = authEpoch;
+    try {
+      const res = await api('./api/cloud/sessions', { method: 'POST', body: JSON.stringify({ title: '新云端对话' }) });
+      if (epoch !== authEpoch || !getToken()) return;
+      activeCloudSessionId = res.session.id;
+      await refreshCloudData();
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-feedback', err.message, true);
+    }
+  };
+
+  $('btn-cloud-send').onclick = async () => {
+    if (cloudSending || !getToken()) return;
+    const prompt = $('cloud-prompt').value.trim();
+    if (!prompt || !activeCloudSessionId) return;
+    const epoch = authEpoch;
+    cloudSending = true;
+    $('btn-cloud-send').disabled = true;
+    clearTextarea($('cloud-prompt'));
+    cloudLiveBuffer = '';
+    setFeedback('cloud-feedback', '云端思考中…');
+    try {
+      await api(`./api/cloud/sessions/${encodeURIComponent(activeCloudSessionId)}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ prompt }),
+      });
+      if (epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-feedback', '');
+      $('cloud-stream-preview').classList.add('hidden');
+      await refreshCloudData();
+      await refreshStatus();
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-feedback', err.message, true);
+    } finally {
+      if (epoch === authEpoch) {
+        cloudSending = false;
+        $('btn-cloud-send').disabled = false;
+      }
+    }
+  };
+
+  $('btn-add-schedule').onclick = async () => {
+    if (!getToken()) return;
+    const name = $('sched-name').value.trim();
+    const cron = $('sched-cron').value.trim();
+    const prompt = $('sched-prompt').value.trim();
+    if (!name || !cron || !prompt) {
+      setFeedback('cloud-schedule-feedback', '请完整填写任务名称、Cron 表达式与提示词', true);
+      return;
+    }
+    const epoch = authEpoch;
+    try {
+      await api('./api/cloud/schedules', {
+        method: 'POST',
+        body: JSON.stringify({ name, prompt, schedule: { kind: 'cron', cron } }),
+      });
+      if (epoch !== authEpoch || !getToken()) return;
+      $('sched-name').value = '';
+      $('sched-cron').value = '';
+      $('sched-prompt').value = '';
+      setFeedback('cloud-schedule-feedback', '');
+      await refreshCloudData();
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-schedule-feedback', err.message, true);
+    }
+  };
+
+  $('btn-copy-to-pc').onclick = async () => {
+    if (!activeCloudSessionId || copyingToPc || !nodeOnline || !getToken()) return;
+    const epoch = authEpoch;
+    copyingToPc = true;
+    syncCopyToPcButton();
+    try {
+      const res = await api(`./api/sessions/${encodeURIComponent(activeCloudSessionId)}/copy-snapshot`, {
+        method: 'POST',
+        body: JSON.stringify({
+          direction: 'cloud_to_pc',
+          projectId: selectedProjectId || undefined,
+        }),
+      });
+      if (epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-feedback', `已复制副本到电脑（${res.pcSession?.threadId?.slice(0, 8) || ''}）`);
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      setFeedback('cloud-feedback', err.message, true);
+    } finally {
+      if (epoch === authEpoch) {
+        copyingToPc = false;
+        syncCopyToPcButton();
+      }
+    }
+  };
+
+  $('btn-copy-to-cloud').onclick = async () => {
+    if (!activePcThreadId || !getToken()) return;
+    const epoch = authEpoch;
+    $('btn-copy-to-cloud').disabled = true;
+    try {
+      const res = await api(`./api/sessions/${encodeURIComponent(activePcThreadId)}/copy-snapshot`, {
+        method: 'POST',
+        body: JSON.stringify({ direction: 'pc_to_cloud' }),
+      });
+      if (epoch !== authEpoch || !getToken()) return;
+      activeCloudSessionId = res.session.id;
+      setFeedback('pc-followup-feedback', '已复制副本到云端');
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if (err?.status === 403 || err?.code === 'REMOTE_PERMISSION_FORBIDDEN') {
+        lockEscalatedPcSession();
+        void refreshPcData();
+      } else {
+        setFeedback('pc-followup-feedback', err.message, true);
+      }
+    } finally {
+      if (epoch === authEpoch) {
+        $('btn-copy-to-cloud').disabled = false;
+      }
+    }
+  };
+
+  $('btn-pc-followup').onclick = async () => {
+    if (pcSending || !getToken()) return;
+    const prompt = $('pc-followup-input').value.trim();
+    if (!prompt || !activePcThreadId) return;
+    const epoch = authEpoch;
+    const targetId = activePcThreadId;
+    pcSending = true;
+    $('btn-pc-followup').disabled = true;
+    clearTextarea($('pc-followup-input'));
+    setFeedback('pc-followup-feedback', '已发送追问…');
+    try {
+      if (activePcRunning) {
+        try {
+          await api(`./api/pc/sessions/${encodeURIComponent(targetId)}/steer`, {
+            method: 'POST',
+            body: JSON.stringify({ prompt }),
+          });
+        } catch (steerErr) {
+          if (steerErr?.status === 409 && steerErr?.code === 'NO_RUNNING_TURN') {
+            await api(`./api/pc/sessions/${encodeURIComponent(targetId)}/message`, {
+              method: 'POST',
+              body: JSON.stringify({ prompt }),
+            });
+          } else {
+            throw steerErr;
+          }
+        }
+      } else {
+        await api(`./api/pc/sessions/${encodeURIComponent(targetId)}/message`, {
+          method: 'POST',
+          body: JSON.stringify({ prompt }),
+        });
+      }
+      if (epoch !== authEpoch || !getToken()) return;
+      setFeedback('pc-followup-feedback', '追问已派发');
+      setTimeout(() => {
+        if (epoch === authEpoch && getToken() && activePcThreadId === targetId) {
+          void openPcSession(targetId, { preserveLive: true });
+        }
+      }, 800);
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if ((err?.status === 403 && err?.code !== 'REMOTE_APPROVAL_SESSION_SCOPE_FORBIDDEN') || err?.code === 'REMOTE_PERMISSION_FORBIDDEN') {
+        lockEscalatedPcSession();
+        void refreshPcData();
+      } else {
+        setFeedback('pc-followup-feedback', err.message, true);
+      }
+    } finally {
+      if (epoch === authEpoch) {
+        pcSending = false;
+        $('btn-pc-followup').disabled = false;
+      }
+    }
+  };
+
+  $('btn-send').onclick = async () => {
+    if (pcSending || !getToken()) return;
+    const prompt = $('prompt-input').value.trim();
+    if (!prompt) return;
+    if (nodeOnline && legacyGatewayDetected) {
+      setFeedback('feedback', LEGACY_GATEWAY_MSG, true);
+      return;
+    }
+    if (nodeOnline && !selectedProjectId) {
+      setFeedback('feedback', '请先在电脑端登记至少一个项目', true);
+      return;
+    }
+    const dispatchAuthEpoch = authEpoch;
+    const dispatchSelectionEpoch = pcSelectionEpoch;
+    pcSending = true;
+    $('btn-send').disabled = true;
+    setFeedback('feedback', '发送中…');
+    try {
+      const res = await api('./api/dispatch', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...(selectedProjectId ? { projectId: selectedProjectId } : {}),
+          permission: selectedPermission,
+          prompt,
+        }),
+      });
+      if (dispatchAuthEpoch !== authEpoch || !getToken()) return;
+      clearTextarea($('prompt-input'));
+      if (res.status === 'waiting_for_pc') {
+        setFeedback('feedback', res.message);
+      } else {
+        const newThreadId = res.result?.threadId || null;
+        setFeedback('feedback', `已派发（${newThreadId?.slice(0, 8) || ''}）`);
+        setTimeout(() => {
+          if (authEpoch !== dispatchAuthEpoch || !getToken()) return;
+          void refreshPcData();
+          if (newThreadId && pcSelectionEpoch === dispatchSelectionEpoch && !pendingPcThreadId) {
+            void openPcSession(newThreadId, { autoOpen: true });
+          }
+        }, 1000);
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || dispatchAuthEpoch !== authEpoch || !getToken()) return;
+      setFeedback('feedback', `发送失败：${err.message}`, true);
+    } finally {
+      if (dispatchAuthEpoch === authEpoch) {
+        pcSending = false;
+        $('btn-send').disabled = false;
+      }
+    }
+  };
+
+  $('btn-stop').onclick = async () => {
+    if (!activePcThreadId || !getToken()) return;
+    const epoch = authEpoch;
+    try {
+      await api(`./api/pc/sessions/${encodeURIComponent(activePcThreadId)}/stop`, { method: 'POST', body: '{}' });
+      if (epoch !== authEpoch || !getToken()) return;
+      activePcRunning = false;
+      setFeedback('pc-followup-feedback', '已发送停止指令');
+      $('btn-stop').classList.add('hidden');
+    } catch (err) {
+      if (err?.name === 'AbortError' || epoch !== authEpoch || !getToken()) return;
+      if (err?.status === 403 || err?.code === 'REMOTE_PERMISSION_FORBIDDEN') {
+        lockEscalatedPcSession();
+        void refreshPcData();
+      } else {
+        setFeedback('pc-followup-feedback', err.message, true);
+      }
+    }
+  };
+
+  if (getToken()) void refreshStatus();
+  setInterval(() => { if (getToken() && document.visibilityState === 'visible') void refreshStatus(); }, 10000);
+</script>
+</body>
+</html>

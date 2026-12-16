@@ -1,0 +1,24 @@
+.quick-connect{width:min(100%,640px);margin:var(--sp-6) auto 0;padding:var(--sp-6);text-align:left;border:1px solid var(--line);border-radius:var(--r-card);background:var(--canvas);box-shadow:var(--shadow-1)}
+.quick-connect-title{font-size:var(--fs-section);line-height:var(--lh-tight);font-weight:var(--fw-medium)}
+.quick-connect-intro{margin-top:var(--sp-2);color:var(--muted);font-size:var(--fs-body);line-height:var(--lh-body)}
+.quick-connect-form{margin-top:var(--sp-5)}
+.quick-connect-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-4)}
+.quick-connect-field:first-child{grid-column:1/-1}
+.quick-connect-field{min-width:0}
+.quick-connect-field label{margin:0 0 var(--sp-2);font-size:var(--fs-small);color:var(--text)}
+.quick-connect-field input{width:100%;min-width:0}
+.quick-connect-scope{margin-top:var(--sp-4)}
+.quick-connect-key-note{margin-top:var(--sp-1)}
+.quick-connect-feedback{min-height:calc(var(--fs-small) * var(--lh-body) * 2);margin-top:var(--sp-3);font-size:var(--fs-small);line-height:var(--lh-body);color:var(--muted);overflow-wrap:anywhere}
+.quick-connect-feedback[data-kind=error]{color:var(--danger)}
+.quick-connect-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.quick-connect-actions .button{min-height:var(--h-control-lg)}
+.relay-model-controls{display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-1)}
+.relay-model-status{margin-top:var(--sp-1);height:calc(var(--fs-small) * var(--lh-body) * 2);font-size:var(--fs-small);line-height:var(--lh-body);overflow:auto;overflow-wrap:anywhere}
+.relay-model-status[data-state=error]{color:var(--danger)}
+.relay-model-menu-status{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-small);overflow-wrap:anywhere}
+.composer-model-manual{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2);padding:var(--sp-3);border-top:1px solid var(--line)}
+.composer-model-manual>label,.composer-model-manual>.field-note{grid-column:1/-1;margin:0;font-size:var(--fs-small)}
+.composer-model-manual>input{min-width:0;min-height:var(--h-control);font-size:var(--fs-small)}
+.composer-model-manual>.button{min-height:var(--h-control)}
+@media(max-width:640px){.quick-connect{padding:var(--sp-4)}.quick-connect-fields{grid-template-columns:minmax(0,1fr)}}

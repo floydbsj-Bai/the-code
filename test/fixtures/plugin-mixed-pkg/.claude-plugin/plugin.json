@@ -1,0 +1,1 @@
+{"name":"mixed-pkg","description":"技能 + 远程 HTTP 服务 + 未接入的钩子","version":"1.0.0","license":"MIT","skills":["./skills"]}

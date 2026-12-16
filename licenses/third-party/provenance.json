@@ -1,0 +1,115 @@
+{
+  "verifiedOn": "2026-10-22",
+  "packages": [
+    {
+      "name": "isarray",
+      "version": "1.0.0",
+      "copies": [
+        {
+          "path": "node_modules/archiver-utils/node_modules/isarray",
+          "files": {
+            "README.md": {
+              "bytes": 1890,
+              "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7",
+              "gitBlobSha1": "16d2c59c6195f9a1ac9af37cb9d75f1a6b85ab01"
+            }
+          }
+        },
+        {
+          "path": "node_modules/duplexer2/node_modules/isarray",
+          "files": {
+            "README.md": {
+              "bytes": 1890,
+              "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7",
+              "gitBlobSha1": "16d2c59c6195f9a1ac9af37cb9d75f1a6b85ab01"
+            }
+          }
+        },
+        {
+          "path": "node_modules/jszip/node_modules/isarray",
+          "files": {
+            "README.md": {
+              "bytes": 1890,
+              "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7",
+              "gitBlobSha1": "16d2c59c6195f9a1ac9af37cb9d75f1a6b85ab01"
+            }
+          }
+        },
+        {
+          "path": "node_modules/lazystream/node_modules/isarray",
+          "files": {
+            "README.md": {
+              "bytes": 1890,
+              "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7",
+              "gitBlobSha1": "16d2c59c6195f9a1ac9af37cb9d75f1a6b85ab01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hash.js",
+      "version": "1.1.7",
+      "copies": [
+        {
+          "path": "node_modules/hash.js",
+          "files": {
+            "README.md": {
+              "bytes": 1515,
+              "sha256": "5df660fe115c8ddcdb81c5d733c117b94abb706b91c26dac3ab7dc817dd9ba71",
+              "gitBlobSha1": "006d3bbf5e78cad61af72e5c517f254818d2b2ab"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "boolbase",
+      "version": "1.0.0",
+      "copies": [
+        {
+          "path": "node_modules/boolbase",
+          "files": {
+            "index.js": {
+              "bytes": 125,
+              "sha256": "c62510fca8738c7444cdf5012bdd0ce214a1b6f7eaff7facb3a919e4656d7341",
+              "gitBlobSha1": "8799fd95dbe31a85c48b956eb19f3625da9f8fb1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "saxes",
+      "version": "5.0.1",
+      "copies": [
+        {
+          "path": "node_modules/saxes",
+          "files": {
+            "README.md": {
+              "bytes": 15118,
+              "sha256": "ade6061f7c778cdd868d9b0f711530e4c1ec1f33767222ce33bb05e295bf6f0c",
+              "gitBlobSha1": "f863763153a84a72372c72e06a0fa88232b98622"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "officialSources": {
+    "boolbase": {
+      "commit": "be0bcd8a4e917a0a5895e95b523fbbed05a64871",
+      "packageVersion": "1.0.0",
+      "indexBlobSha1": "8799fd95dbe31a85c48b956eb19f3625da9f8fb1",
+      "licenseIntroducedOn": "2015-10-14",
+      "licenseCommitMessage": "Create LICENSE\n\nAdd ISC license with Felix Boehm's name."
+    },
+    "saxes": {
+      "tag": "v5.0.1",
+      "commit": "6ef6a275b20f19cb67808daf0d8f64e06aaf5b0e",
+      "packageVersion": "5.0.1",
+      "readmeBlobSha1": "f863763153a84a72372c72e06a0fa88232b98622",
+      "licenseBlobSha1": "187f3ba399862022f4e670b2a3a1dbc6d7e6a800"
+    }
+  }
+}
